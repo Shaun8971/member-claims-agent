@@ -42,6 +42,16 @@ def validate_resources(fhir: FhirSet) -> list[str]:
         except Exception as exc:  # pydantic ValidationError; keep first lines of the message
             first = str(exc).strip().splitlines()[:3]
             problems.append(f"{rtype}/{resource.get('id')}: {' | '.join(first)}")
+    problems += [f"{r['resourceType']}/{r['id']}: contains an empty list or object (FHIR forbids it; servers drop it)" for r in fhir.resources if _has_empty(r)]
     ids = [(r["resourceType"], r["id"]) for r in fhir.resources]
     problems += [f"duplicate resource {t}/{i}" for t, i in {x for x in ids if ids.count(x) > 1}]
     return problems
+
+
+def _has_empty(node) -> bool:
+    """True if any list or dict inside the resource is empty. FHIR JSON never allows [] or {}."""
+    if isinstance(node, dict):
+        return not node or any(_has_empty(v) for v in node.values())
+    if isinstance(node, list):
+        return not node or any(_has_empty(v) for v in node)
+    return False

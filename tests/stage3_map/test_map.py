@@ -238,3 +238,14 @@ def test_fhir_has_no_dashes_that_break_member_text(fhir_master):
     # Sanity: no resource contains a non-finite or None money value.
     blob = json.dumps(fhir_master.resources)
     assert "NaN" not in blob and "Infinity" not in blob
+
+
+def test_no_resource_contains_an_empty_list(fhir_master):
+    # Found on the real server: FHIR forbids empty lists and HAPI silently drops them, so reading back would differ.
+    assert [p for p in validate_resources(fhir_master) if "empty" in p] == []
+
+
+def test_empty_list_is_flagged(fhir):
+    # A mapping bug that leaves "cost": [] must be caught before loading.
+    fhir.get("InsurancePlan", "plan-core-hmo")["plan"][0]["specificCost"][0]["benefit"][0]["cost"] = []
+    assert any("empty list" in p for p in validate_resources(fhir))

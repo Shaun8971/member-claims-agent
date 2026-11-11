@@ -50,6 +50,8 @@ def _specific_costs(plan: Plan) -> list[dict]:
             costs.append(_cost("deductible", plan.deductible, "USD"))  # the deductible applies to this category
         if cat in plan.coinsurance_applies_to:
             costs.append(_cost("coinsurance", plan.coinsurance_rate * 100, "%"))  # 0.20 stored as 20 percent
+        if not costs:  # FHIR forbids empty lists, and a category with no cost rule has nothing to say
+            continue
         out.append({"category": concept(SYS_SERVICE_CATEGORY, cat), "benefit": [{"type": concept(SYS_SERVICE_CATEGORY, cat), "cost": costs}]})
     return out
 
