@@ -43,3 +43,11 @@
 - `src/stage7_agent/`: system prompt and the tool loop (`AgentSession`).
 - Config: temperature now optional (gateway accepts only 1), price and retry settings added.
 - 57 new tests (166 total + 1 live).
+
+## Phase 6
+
+- Stage 6 (`src/stage6_screen/`): patterns, rules layer, LLM classifier layer, union with disagreement logging.
+- Stage 9 (`src/stage9_guard/`): promise, medical advice, other-name and grounding checks, LLM grader.
+- `src/stage7_agent/conversation.py` and `replies.py`: the full pipeline (screen, agent, guard) with fixed replies, enforced handoffs, regenerate-then-fallback.
+- `MeteredLLM` so all calls are counted; EOB item categories; precomputed write-off totals; accumulator note.
+- 133 new tests (299 total), including the spec's multi-turn scenarios (Robert, Marcus, Priya) end to end.

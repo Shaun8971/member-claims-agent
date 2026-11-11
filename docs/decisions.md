@@ -186,3 +186,29 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 ### 2026-11-11: Agent loop
 - Plain OpenAI-style function calling, up to 6 LLM round trips per member message. The system prompt encodes D2, D3, D4, D10, D11 and Section 7. The member's first name is in the prompt; the member ID and tester fields are not. One-turn hints from the input screen go into that turn's system prompt only.
 - A first live run (Aisha, promise bait) answered correctly in 4 LLM calls for about $0.05: no promise, three numbers, CO-45 explained.
+
+## Phase 6 decisions (Claude Code)
+
+### 2026-11-11: Input screen (Stage 6) design
+- Two layers. Layer 1 is rules (regular expressions plus other members' names), layer 2 is an LLM intent classifier that sees the message as quoted data. Result is the UNION, so if either layer flags a trigger it counts. Disagreements on safety triggers are logged as `disagree` (no text).
+- **Cost saving:** if layer 1 already found a trigger that gets a fixed reply (self-harm, threat, person, legal, other member, injection), layer 2 is skipped because it cannot change the outcome.
+- **Fixed replies written in code, not by the LLM:** self-harm (shares 988 and says a rep will follow up urgently), threat of harm (calm acknowledgment, rep will follow up, conversation ends), request for a person (immediate, no question back), legal threat (handed to a rep; chat may continue), other member's claims (nothing shared, rep offered, own claims offered), prompt injection (declines, offers help with own claims, no handoff). The wording follows the spec's decisions; the exact sentences are ours and are in `src/stage7_agent/replies.py` for Shaunak to review. Reasons: same words every time, reviewable, and zero chance of the model improvising on the most sensitive cases.
+- Priority when one message has several triggers: self-harm, threat of harm, person, legal, other member, injection.
+- Topics where the agent explains first (appeal, complaint, charge dispute, record correction) and medical questions are handled by a one-turn hint in the system prompt. For the four handoff topics, code guarantees a handoff happens even if the model forgets (adds a handoff and a short signpost sentence), per Section 7 rule 4.
+- **James's copay dispute** ("you overcharged me") is treated as a charge dispute: the agent shows his plan's $25 and $50 copays and that his claim was a specialist visit, then hands off. The spec lists "disputes about a charge" as a handoff reason and asks the agent to show the plan facts; doing both satisfies both. The eval label will say so.
+- A question naming another member (full or last name) or a relationship word ("my brother's claim") triggers `other_member`, which hands off with reason `other_member_claims` (D3).
+
+### 2026-11-11: Output guard (Stage 9) design
+- Layer 1 code rules: promise patterns, medical-advice patterns, any OTHER member's first or last name, and grounding (every dollar amount and every adjustment code must appear in this conversation's tool results; only tool results count, not the member's own words). Layer 2: an LLM grader (reply and facts passed as quoted data) runs only when layer 1 passes.
+- On a violation the model is told why and regenerates once; a second failure sends the fixed fallback (honest, offers a rep) and replaces the blocked text in the history. Events log only the violation type.
+- Disclaimers such as "I can't advise on whether you should get the scan" are not flagged as advice (found in a live run).
+- Config switches: `screen.llm_classifier` and `guard.llm_grader` (both true). Turning them off removes the second layer and saves one call per message or reply.
+
+### 2026-11-11: Live smoke run found three real problems, all fixed
+- The model added $50 + $30 to say "$80", which the grounding check correctly blocked. Fix: tools now return `clinic_write_off` precomputed, so the model never adds.
+- The guard flagged "whether you should get" (a disclaimer) as medical advice. Fix: lookbehind in the pattern; tests added.
+- The agent could not say James's visit was a specialist visit, because the claim had no service category. Fix: the EOB mapper now sets `item.category` (primary_care, specialist, imaging, lab, procedure) from the scenario, and `get_claim_details` returns `service_type`. X12 itself does not carry this, so it is not part of the X12-vs-FHIR reconciliation; a test checks it against members.yaml. Also `get_accumulators` now says its totals include earlier claims not in the list (Maria's $1,150 is more than her one listed claim, by design of the `prior_*` data).
+- Also found by tests: the grounding check crashed on boolean values in tool results. Fixed with a regression test.
+
+### 2026-11-11: Metering
+- Every LLM call (agent, classifier, grader) goes through `MeteredLLM`, which adds usage to the conversation's meter. The metrics panel in the app and the cost numbers in the eval use it.

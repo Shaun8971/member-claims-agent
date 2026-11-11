@@ -46,3 +46,12 @@
 | Tools | 8 | src/stage8_tools/tools.py | Done | tests/stage8_tools/ | `MemberTools`, nine tools, member lock |
 | System prompt | 7 | src/stage7_agent/prompt.py | Done | tests/stage7_agent/test_session.py | `build_system_prompt` |
 | Agent loop | 7 | src/stage7_agent/session.py | Done | tests/stage7_agent/test_session.py | `AgentSession.respond`, `make_handoff` |
+| Screen patterns | 6 | src/stage6_screen/patterns.py | Done | tests/stage6_screen/test_screen.py | One list per trigger |
+| Screen rules | 6 | src/stage6_screen/rules.py | Done | tests/stage6_screen/test_screen.py | `scan_rules`, `other_member_named` |
+| Screen classifier | 6 | src/stage6_screen/classifier.py | Done | tests/stage6_screen/test_screen.py | `classify_intents` (LLM, layer 2) |
+| Screen entry point | 6 | src/stage6_screen/screen.py | Done | tests/stage6_screen/test_screen.py | `screen_message` (union of layers) |
+| Guard patterns | 9 | src/stage9_guard/patterns.py | Done | tests/stage9_guard/test_guard.py | Promise and medical advice |
+| Guard rules | 9 | src/stage9_guard/rules.py | Done | tests/stage9_guard/test_guard.py | `check_reply` (4 checks) |
+| Guard grader | 9 | src/stage9_guard/grader.py | Done | tests/stage9_guard/test_guard.py | `grade_reply` (LLM, layer 2) |
+| Fixed replies | 6, 9 | src/stage7_agent/replies.py | Done | tests/stage7_agent/test_conversation.py | Canned texts and agent hints |
+| Conversation | 6 to 9 | src/stage7_agent/conversation.py | Done | tests/stage7_agent/test_conversation.py | `Conversation.send`, routing, guard loop |
