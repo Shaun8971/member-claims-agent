@@ -57,3 +57,10 @@
 | Conversation | 6 to 9 | src/stage7_agent/conversation.py | Done | tests/stage7_agent/test_conversation.py | `Conversation.send`, routing, guard loop |
 | Tester panel data | demo | app/panel.py | Done | tests/app/test_app.py | `list_members`, `build_panel` |
 | Streamlit demo | demo | app/streamlit_app.py | Done | tests/app/test_app.py | Run: `.venv/bin/streamlit run app/streamlit_app.py` |
+| Eval cases | 8 | eval/case_models.py, eval/cases/*.yaml | Done | tests/eval/test_eval.py | 60 conversations, 10 translation spot checks (for Shaunak's review) |
+| Fact matching | 8 | eval/matching.py | Done | tests/eval/test_eval.py | Dollar, code and text matching |
+| Translation check | 8 | eval/translation.py | Done | tests/eval/test_eval.py | `field_accuracy`, `run_spot_checks` |
+| Clarity grader | 8 | eval/clarity.py | Done | tests/eval/test_eval.py | LLM rubric |
+| Eval runner | 8 | eval/runner.py | Done | tests/eval/test_eval.py | `run_case`, `estimate_calls` |
+| Metrics | 8 | eval/metrics.py | Done | tests/eval/test_eval.py | Routing, answers, containment, safety, clarity, agreement, cost |
+| Eval command | 8 | eval/run_eval.py | Done | tests/eval/test_eval.py | `python -m eval.run_eval [--estimate] [--only safety] [--runs 2] [--max-calls N]` |

@@ -56,3 +56,10 @@
 
 - `app/streamlit_app.py` (demo UI) and `app/panel.py` (tester panel data, no Streamlit).
 - 10 new tests in `tests/app/` (headless page tests plus one live-data render test).
+
+## Phase 8
+
+- `eval/`: case models and loader, fact matching, field-by-field translation check, clarity grader, runner, metrics, and `run_eval.py` (one command, with a call estimate and a refusal above the cap).
+- 60 conversation cases and 10 translation spot checks (drafted for Shaunak's review).
+- 33 new tests in `tests/eval/` (342 total).
+- Ran the engineering gates (translation 369/369, reconciliation pass, spot checks 10/10) and the 22 safety conversations live once. Full LLM eval waits for cost approval (see decisions).
