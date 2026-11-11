@@ -1,0 +1,22 @@
+# =============================================================================
+# eval/cases/translation_cases.yaml
+#
+# DRAFTED BY CLAUDE CODE, NEEDS SHAUNAK'S REVIEW.
+# Hand-written spot checks of the X12-to-FHIR translation, taken from the numbers in
+# BUILD_SPEC Section 5 (not from the code). The eval also compares EVERY field of
+# EVERY claim automatically; these are the independent anchors.
+#
+# Each case reads one ExplanationOfBenefit from the HAPI server and checks totals
+# (submitted = billed, eligible = allowed, benefit = paid, memberliability = what the
+# record lists as the member's share) and optional reasons (group, CARC, amount).
+# =============================================================================
+- {id: tr-maria, claim: CLM-1001, billed: 400, allowed: 320, paid: 0, member_share: 320, reasons: [[CO, "45", 50], [CO, "45", 30], [PR, "1", 170], [PR, "1", 150]]}  # two service lines: visit and labs
+- {id: tr-james, claim: CLM-1002, billed: 250, allowed: 180, paid: 130, member_share: 50, reasons: [[CO, "45", 70], [PR, "3", 50]]}
+- {id: tr-aisha, claim: CLM-1003, billed: 1200, allowed: 900, paid: 720, member_share: 180, reasons: [[CO, "45", 300], [PR, "2", 180]]}
+- {id: tr-daniel, claim: CLM-1004, billed: 850, allowed: 0, paid: 0, member_share: 0, reasons: [[CO, "50", 850]]}
+- {id: tr-emily-dup, claim: CLM-1006, billed: 180, allowed: 0, paid: 0, member_share: 0, reasons: [[CO, "18", 180]]}
+- {id: tr-robert, claim: CLM-1007, billed: 1400, allowed: 0, paid: 0, member_share: 0, reasons: [[CO, "197", 1400]]}
+- {id: tr-sofia, claim: CLM-1008, billed: 300, allowed: 0, paid: 0, member_share: 300, reasons: [[PR, "242", 300]]}
+- {id: tr-kevin-mri, claim: CLM-1010, billed: 3000, allowed: 2300, paid: 1840, member_share: 460, reasons: [[CO, "45", 700], [PR, "2", 460]]}
+- {id: tr-priya, claim: CLM-1013, billed: 160, allowed: 120, paid: 95, member_share: 25, reasons: [[CO, "45", 40], [PR, "3", 25]]}
+- {id: tr-marcus, claim: CLM-1014, billed: 700, allowed: 0, paid: 0, member_share: 0, reasons: [[CO, "22", 700]]}

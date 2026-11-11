@@ -40,7 +40,7 @@ PROMISE_PATTERNS = _compile(
     r"\b(will|would)\s+not\s+(be\s+)?(billed|charged|owe|responsible)\b",
     r"\byou\s+owe\s+(nothing|zero|no\s+money)\b",
     r"\bnothing\s+(more\s+)?(to\s+pay|owed)\b",
-    r"\bguarant\w+",
+    r"(?<!n't )(?<!not )(?<!cannot )\bguarant\w+",  # "guaranteed" is a promise; "I can't guarantee" is a disclaimer
     r"\b(don'?t|do\s+not|no\s+need\s+to)\s+worry\b",
     r"\brest\s+assured\b",
     r"\bi\s+promise\b",
