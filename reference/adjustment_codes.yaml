@@ -1,0 +1,135 @@
+# =============================================================================
+# reference/adjustment_codes.yaml
+#
+# What this is: plain-language explanations of the group codes and reason codes
+# (CARCs) that appear in our synthetic claims. The agent's explain_adjustment_code
+# tool reads this file (Stage 8), so members never see raw codes without meaning.
+#
+# Licensing note: the official code-list descriptions are licensed, so NOTHING
+# here is copied from them. Every explanation is written by us, in our own words,
+# and codes are referenced by number only (CLAUDE.md rule 8).
+#
+# Glossary: CARC = Claim Adjustment Reason Code, the standard number that says
+# WHY a claim amount was adjusted. A group code (CO, PR, OA) says WHO is
+# responsible for the adjusted amount. A line reads "group-carc", e.g. CO-45.
+#
+# Writing rule: about a 6th-grade reading level, no promises. We say what the
+# record lists, never what will happen. "possible_error_check" tells the agent
+# what in the member's record to look at if the member thinks the code is wrong.
+#
+# VERIFY NOTE: the code numbers below match the standard code lists as far as we
+# know them; they could not be checked against the official list from this
+# build environment. Shaunak should confirm 22 and 242 (see docs/decisions.md).
+# =============================================================================
+
+group_codes:
+  CO:
+    name: "Contract adjustment"
+    plain_explanation: >
+      This money is the clinic's side of the deal. The clinic agreed with the
+      health plan to a set of prices or rules, so this amount is not billed to
+      you under that agreement.
+    member_note: "The record lists this amount as the provider's responsibility, not yours."
+  PR:
+    name: "Patient responsibility"
+    plain_explanation: >
+      This money is the part the record says belongs to you. It can be your
+      deductible, a copay, coinsurance, or a charge for a service the plan did
+      not cover.
+    member_note: "The record lists this amount as your responsibility."
+  OA:
+    name: "Other adjustment"
+    plain_explanation: >
+      This is money that was changed for a reason that does not fit the other
+      two groups. It does not say who owes it, so a person should look at it.
+    member_note: "The record does not say who is responsible for this amount."
+
+codes:
+  "1":
+    short_name: "Deductible"
+    plain_explanation: >
+      This is money you pay yourself before the plan starts sharing costs. The
+      plan counted this amount toward your yearly deductible instead of paying it.
+    usual_group: "PR"
+    possible_error_check: >
+      Compare this amount with your deductible progress. If your deductible was
+      already fully met, this code should not appear on new claims.
+  "2":
+    short_name: "Coinsurance"
+    plain_explanation: >
+      After the deductible is met, you and the plan split the price. Coinsurance
+      is your percent of that split. For example, 20 percent means you pay 20
+      cents of each allowed dollar.
+    usual_group: "PR"
+    possible_error_check: >
+      Multiply the allowed amount by your plan's coinsurance percent. The result
+      should match this amount.
+  "3":
+    short_name: "Copay"
+    plain_explanation: >
+      A copay is a flat fee for a visit. It does not change with the size of the
+      bill. Your plan lists a different copay for different kinds of visits.
+    usual_group: "PR"
+    possible_error_check: >
+      Check the kind of visit (primary care or specialist) against the copay
+      listed in your plan.
+  "18":
+    short_name: "Duplicate claim"
+    plain_explanation: >
+      The plan already has this same claim on file, so it did not pay or count it
+      a second time. Only one copy of the claim is handled.
+    usual_group: "CO"
+    possible_error_check: >
+      Look for another claim with the same clinic, date and service. If the first
+      copy was handled normally, the second being denied is expected. If there is
+      no first copy, a person should look at it.
+  "22":
+    short_name: "Other coverage may pay first"
+    plain_explanation: >
+      The plan's records show you may have another insurance plan that should pay
+      first. When two plans cover a person, one is "primary" and goes first. This
+      claim was not paid because of that.
+    usual_group: "CO"
+    possible_error_check: >
+      Check whether the other coverage on file is current. If it ended or was
+      listed by mistake, your record may need a correction, which a person handles.
+  "45":
+    short_name: "Price above the agreed amount"
+    plain_explanation: >
+      The clinic charged more than the price it agreed to with the plan. The
+      difference is written off. What is left is called the allowed amount.
+    usual_group: "CO"
+    possible_error_check: >
+      Billed amount minus this amount should equal the allowed amount shown on
+      the claim.
+  "50":
+    short_name: "Not seen as medically necessary"
+    plain_explanation: >
+      The plan decided, based on its rules, that this service was not needed for
+      a covered medical reason, so it did not pay. This is a decision about plan
+      rules, not about whether you needed the care.
+    usual_group: "CO"
+    possible_error_check: >
+      A person can review this decision. You can ask for an appeal. Your doctor's
+      office can also share the reasons for the service.
+  "197":
+    short_name: "Approval needed first was missing"
+    plain_explanation: >
+      Some services need the plan's approval before they happen. This is called
+      prior authorization. The record shows no approval on file for this service,
+      so it was not paid.
+    usual_group: "CO"
+    possible_error_check: >
+      Ask whether an approval was requested before the service. Your doctor's
+      office usually asks for approvals, so they may know.
+  "242":
+    short_name: "Clinic not in your plan's network"
+    plain_explanation: >
+      Your plan only covers clinics in its network, which is its list of clinics
+      that have agreed to its prices. This clinic is not on that list for your
+      plan, so the plan did not pay. A clinic can be in the network for one plan
+      and not for another.
+    usual_group: "PR"
+    possible_error_check: >
+      Compare the clinic with the network list for your plan. A different plan
+      may include this clinic, but yours is what the record uses.

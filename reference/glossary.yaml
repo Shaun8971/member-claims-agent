@@ -1,0 +1,167 @@
+# =============================================================================
+# reference/glossary.yaml
+#
+# What this is: plain-language definitions of insurance words, written from
+# scratch for people who have never read an insurance document (D1). The agent's
+# lookup_term tool reads this (Stage 8).
+#
+# Every definition is our own writing at about a 6th-grade level. `example` uses
+# made-up round numbers, not any member's real record. `aliases` are other ways a
+# member might say the word, so lookup_term can find it.
+# =============================================================================
+
+terms:
+  - term: "deductible"
+    aliases: ["deduct", "yearly deductible"]
+    definition: >
+      The amount you pay yourself each year before your plan starts sharing the
+      cost of your care. After you reach it, the plan begins to pay its part.
+    example: "If your deductible is $1,000, you pay the first $1,000 of covered costs. Then the plan starts sharing."
+
+  - term: "copay"
+    aliases: ["copayment", "co-pay"]
+    definition: >
+      A flat fee you pay for a visit or service. It stays the same no matter
+      how big the clinic's bill is. Your plan sets different copays for different
+      kinds of visits.
+    example: "A $25 copay means you pay $25 for the visit."
+
+  - term: "coinsurance"
+    aliases: ["co-insurance", "coins"]
+    definition: >
+      A percent of the price that you pay after your deductible is met. The plan
+      pays the rest of the allowed amount.
+    example: "With 20 percent coinsurance on a $100 allowed amount, you pay $20 and the plan pays $80."
+
+  - term: "allowed amount"
+    aliases: ["allowed", "approved amount", "eligible amount"]
+    definition: >
+      The price your plan recognizes for a service. Clinics agree to this price
+      with the plan. The clinic's own charge can be higher.
+    example: "A clinic charges $300, but the allowed amount is $200. The other $100 is written off."
+
+  - term: "billed amount"
+    aliases: ["billed", "charge", "charges", "sticker price"]
+    definition: >
+      The price the clinic put on the bill before the plan changed anything. It
+      is often higher than what the plan allows.
+    example: "The clinic bills $300 for a visit."
+
+  - term: "paid amount"
+    aliases: ["plan paid", "paid"]
+    definition: >
+      The money your health plan actually sent to the clinic for the claim. It
+      can be zero if the money went to your deductible.
+    example: "The plan paid $130 on a visit with a $50 copay."
+
+  - term: "out-of-pocket maximum"
+    aliases: ["out of pocket max", "oop max", "oop", "out-of-pocket limit"]
+    definition: >
+      The most you can pay in one plan year for covered, in-network care. Your
+      deductible, copays, and coinsurance count toward it. Some charges, such as
+      services outside your network, may not count.
+    example: "If your limit is $5,000 and you have paid $4,800 so far, the record shows $200 left."
+
+  - term: "out-of-pocket"
+    aliases: ["out of pocket", "what i pay"]
+    definition: >
+      The money you pay yourself for care, as opposed to what the plan pays.
+    example: "Your deductible, copays, and coinsurance are all out-of-pocket costs."
+
+  - term: "in-network"
+    aliases: ["in network", "network", "innetwork"]
+    definition: >
+      A clinic or doctor who has an agreement with your plan about prices. Plans
+      like yours only cover care from in-network clinics. Which clinics are in
+      the network can be different from plan to plan.
+    example: "A clinic can be in the network for one plan and not for another."
+
+  - term: "out-of-network"
+    aliases: ["out of network", "non-network", "outside the network"]
+    definition: >
+      A clinic that does not have an agreement with your plan. When your plan
+      covers in-network care only, this clinic's services are not paid.
+    example: "A clinic outside your plan's network may be listed as your cost."
+
+  - term: "claim"
+    aliases: ["claims", "bill"]
+    definition: >
+      A request for payment that a clinic sends to the health plan after you get
+      care. The plan reviews it and decides how much it will pay.
+    example: "After a visit, the clinic sends a claim to your plan."
+
+  - term: "denial"
+    aliases: ["denied", "claim denial", "rejected"]
+    definition: >
+      A decision that the plan will not pay for a claim, or part of it. Each
+      denial comes with a reason code that says why.
+    example: "A claim can be denied because it was a duplicate or because an approval was missing."
+
+  - term: "prior authorization"
+    aliases: ["prior auth", "preauthorization", "pre-approval", "pre-authorization", "approval first"]
+    definition: >
+      An approval from the plan that some services need before you get them. The
+      doctor's office usually asks for it. Without it, the plan may not pay.
+    example: "An MRI may need prior authorization before the scan."
+
+  - term: "coordination of benefits"
+    aliases: ["cob", "other insurance", "other coverage", "primary insurance"]
+    definition: >
+      The rules for which plan pays first when a person has more than one
+      insurance plan. The first plan to pay is called primary.
+    example: "If you have two plans, one is primary and goes first."
+
+  - term: "explanation of benefits"
+    aliases: ["eob", "benefits statement"]
+    definition: >
+      A statement from your plan that shows what the clinic billed, what the plan
+      allowed and paid, and what the record lists as your share. It is not a bill.
+    example: "Your explanation of benefits shows billed, allowed, paid, and what you owe."
+
+  - term: "patient responsibility"
+    aliases: ["member responsibility", "what i owe", "amount i owe", "member owes"]
+    definition: >
+      The part of a claim that the record lists as yours. It can include your
+      deductible, copay, coinsurance, and charges for services the plan did not cover.
+    example: "Patient responsibility is the sum of the amounts marked as yours."
+
+  - term: "provider"
+    aliases: ["doctor", "clinic", "doctors office", "doctor's office"]
+    definition: >
+      A doctor, clinic, or lab that gives you care and bills your plan for it.
+    example: "Hanover Medical Group is a provider."
+
+  - term: "plan year"
+    aliases: ["benefit year", "coverage year", "calendar year"]
+    definition: >
+      The 12 months your deductible and out-of-pocket maximum are counted over.
+      When a new plan year starts, those totals start again from zero.
+    example: "For a 2026 plan year, your deductible progress restarts in the new year."
+
+  - term: "appeal"
+    aliases: ["appeals", "dispute", "contest a decision", "grievance"]
+    definition: >
+      A formal request asking the plan to take another look at a decision, such as
+      a denial. A person on the plan's team handles appeals.
+    example: "You can ask for an appeal if you think a denial is wrong."
+
+  - term: "premium"
+    aliases: ["monthly premium", "monthly payment"]
+    definition: >
+      The regular amount you pay just to have the plan, usually each month. It is
+      separate from deductibles, copays, and coinsurance. It does not appear on claims.
+    example: "You pay a premium every month even if you see no doctor."
+
+  - term: "HMO"
+    aliases: ["health maintenance organization", "core hmo"]
+    definition: >
+      A type of plan that uses a set network of clinics. Care outside the network
+      is generally not covered. Core HMO is a plan of this kind.
+    example: "On an HMO, you use clinics from the plan's network."
+
+  - term: "HDHP"
+    aliases: ["high deductible health plan", "high-deductible", "saver hdhp", "saver plan"]
+    definition: >
+      A type of plan with a higher deductible. You pay more yourself at the start
+      of the year. Saver HDHP is a plan of this kind.
+    example: "With a $3,000 deductible, you pay the first $3,000 of covered costs yourself."
