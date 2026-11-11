@@ -109,3 +109,29 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 ### 2026-11-11: Layout of the parser and shared models
 - `src/models/x12.py` holds the delimiter, segment and parsed-result models (stages talk only through models). Parser split: `tokenizer.py` (delimiters from ISA, split), `envelope.py` (ISA/GS/ST counts and control numbers), `fields.py` (typed values), `reader_835.py`, `reader_271.py`, `errors.py`.
 - `src/config.py` added to read `config.yaml` paths.
+
+## Phase 3 decisions (Claude Code)
+
+### 2026-11-11: FHIR validation library and its limits
+- Added `fhir.resources` 8.3.0 (with `fhir_core` 1.1.12) to check every resource structurally. It models **R4B (4.3.0)**, a close sibling of R4 (4.0.1, our server). For the eight resource types we use, the shapes are the same. Options: HAPI's own `$validate` (server side, planned for Phase 4), or hand-written checks. Chose the library for fast offline checks.
+- **Limit found by a test:** it checks field names, types, required fields and structure, but NOT that coded values are inside required value sets (a nonsense `status` passes). Value-level correctness is covered by the reconciliation checks and our own tests instead.
+
+### 2026-11-11: What FHIR resources carry (spec: "follow CARIN and Plan-Net where practical")
+- **ExplanationOfBenefit** (CARIN Blue Button style, simplified): one per claim; per item `submitted`, `eligible` (allowed), `benefit` (paid) plus `deductible` (PR-1), `coinsurance` (PR-2), `copay` (PR-3); every adjustment is also kept as a reason entry whose category holds the group (CO, PR, OA) and whose reason holds the CARC. Totals: submitted, eligible, benefit, `memberliability` (all PR). A denial is `outcome: complete` with `disposition: Denied` and eligible 0.
+  - Simplifications: no CARIN `supportingInfo`, `careTeam`, `diagnosis` or `procedure` (we have no such data). We did not claim profile conformance in `meta.profile`.
+  - CARIN code values `coinsurance` and `memberliability` (system `.../carin-bb/CodeSystem/C4BBAdjudication`) were written from memory and not checked against the guide.
+- **Directory (Plan-Net style):** payer and clinics are Organizations; each plan has a network Organization (type `ntwk`); each in-network (clinic, plan) pair is an OrganizationAffiliation (also holds the clinic phone and plain-text services). **Not in network = no affiliation exists.** Chose OrganizationAffiliation over PractitionerRole because the directory lists clinics, not individual doctors.
+- **InsurancePlan:** deductible and out-of-pocket max as `generalCost`; per category copay, coinsurance and "deductible applies" as `specificCost`.
+- **CoverageEligibilityResponse (R4 shape):** `insurance[0].item[].benefit[]` with `allowedMoney` and `usedMoney`. FHIR has no remaining field, so remaining = allowed minus used (checked against the 271's remaining amount). `request` points to the missing request by identifier only, because R4 requires it and we have no request resource. Our own service-category code is added to each item because X12 gives primary care and specialist the same service type (98).
+- Procedure codes are stored by number only (no code descriptions copied).
+- IDs are fixed and readable (`eob-CLM-1001`, `cov-GHP-SYN-100001`, `affil-maple-ridge-saver-hdhp`, ...) so Phase 4 can load with PUT and rerun safely. Member ID doubles as Patient ID.
+
+### 2026-11-11: Mapping starts from parsed X12, directory from members.yaml
+- EOBs and eligibility responses are built from the PARSED X12 (so reconciliation proves X12 to FHIR translation). Patients, Coverages, directory and InsurancePlans come from `members.yaml`, because X12 does not carry them (the 835 has no plan or address data). Stage 3 only reads shared models, never another stage's internals.
+- `tester_hint` and `scenario_label` are never mapped to FHIR (a test proves it), keeping D13's rule that they are never visible to the LLM.
+
+### 2026-11-11: Reconciliation design
+- Checks: (a) every claim balances, including CLP03/CLP04 vs line sums and CLP05 vs PR adjustments; (b) BPR02 equals the sum of CLP04 per 835; (c) every claim has exactly one EOB with matching amounts and reasons, and no orphan EOBs; (d) every 271 matches its eligibility response, including used and remaining.
+- The expected values are recomputed inside the reconciler instead of calling the mapper, so a mapper bug cannot hide. A check that compares zero items counts as a failure.
+- The checks work on plain dicts, so Phase 4 can run them unchanged on the copy read back from HAPI. `assert_ok` raises `ReconciliationError` (this is what fails the build).
+- The report is markdown, written by `write_report` (Phase 4's `build.py` will save it under `data/`).

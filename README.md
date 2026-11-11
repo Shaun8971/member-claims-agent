@@ -12,6 +12,8 @@ A chat agent for a fictional health plan (Granite Health Plan) that explains a m
 | `reference/` | 8 | Plain-language code explanations and glossary |
 | `src/stage1_generate/` | 1 | Turns `members.yaml` into X12 835 and 271 files in `data/x12/` |
 | `src/stage2_parse/` | 2 | Reads X12 text into clean Python models (delimiters come from ISA) |
+| `src/stage3_map/` | 3 | Turns parsed X12 and the directory into FHIR R4 resources (one module per resource type) |
+| `src/stage4_reconcile/` | 4 | Checks claims balance and X12 amounts equal FHIR amounts; any mismatch fails |
 | `src/models/` | shared | Pydantic models every stage uses, plus scenario validation |
 | `tests/` | all | pytest, mirrors `src/` |
 | others | 1 to 9 | Added in later phases; see `BUILD_SPEC.md` Section 4 |

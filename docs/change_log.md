@@ -18,3 +18,11 @@
 - Shared models in `src/models/x12.py`; `src/config.py` for paths.
 - members.yaml: `payment_date` values batched (no amounts changed).
 - 28 new tests (52 total): round trip, other delimiters, 14 malformed-input cases.
+
+## Phase 3
+
+- Stage 3 (`src/stage3_map/`): one module per FHIR resource (Organization, Location, OrganizationAffiliation, InsurancePlan, Patient, Coverage, ExplanationOfBenefit, CoverageEligibilityResponse), a structural validator, a dangling-reference check, and `map_to_fhir`. 60 resources from the current data.
+- Stage 4 (`src/stage4_reconcile/`): four checks (a to d), a markdown report, and `assert_ok` to fail the build.
+- Shared: `src/models/fhir_codes.py` (code systems and fixed IDs), `src/models/fhir_set.py`.
+- Added `fhir.resources` and `fhir_core` to requirements.
+- 45 new tests (97 total), including 14 that corrupt the data and confirm reconciliation fails.

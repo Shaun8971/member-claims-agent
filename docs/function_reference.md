@@ -18,3 +18,19 @@
 | 835 reader | 2 | src/stage2_parse/reader_835.py | Done | tests/stage2_parse/test_parse.py | `parse_835` |
 | 271 reader | 2 | src/stage2_parse/reader_271.py | Done | tests/stage2_parse/test_parse.py | `parse_271` |
 | Config loader | shared | src/config.py | Done | used by generator tests | `load_config`, `data_dir` |
+| FHIR constants and IDs | 3, 4, 5, 8 | src/models/fhir_codes.py | Done | tests/stage3_map/test_map.py | Code systems, adjudication categories, fixed ID functions |
+| FhirSet | 3, 4, 5 | src/models/fhir_set.py | Done | tests/stage4_reconcile/test_reconcile.py | `of_type`, `get` |
+| Organization mapper | 3 | src/stage3_map/organization.py | Done | tests/stage3_map/test_map.py | Payer, clinics, plan networks |
+| Location mapper | 3 | src/stage3_map/location.py | Done | tests/stage3_map/test_map.py | One per clinic |
+| Affiliation mapper | 3 | src/stage3_map/affiliation.py | Done | tests/stage3_map/test_map.py | Network membership, phone, services |
+| InsurancePlan mapper | 3 | src/stage3_map/insurance_plan.py | Done | tests/stage3_map/test_map.py | Plan costs |
+| Patient mapper | 3 | src/stage3_map/patient.py | Done | tests/stage3_map/test_map.py | |
+| Coverage mapper | 3 | src/stage3_map/coverage.py | Done | tests/stage3_map/test_map.py | |
+| EOB mapper | 3 | src/stage3_map/eob.py | Done | tests/stage3_map/test_map.py | `map_eobs`; raises MappingError |
+| Eligibility mapper | 3 | src/stage3_map/eligibility.py | Done | tests/stage3_map/test_map.py | `map_eligibility` |
+| FHIR validator | 3 | src/stage3_map/validate.py | Done | tests/stage3_map/test_map.py | `validate_resources` |
+| Mapper entry point | 3 | src/stage3_map/mapper.py | Done | tests/stage3_map/test_map.py | `map_to_fhir`, `dangling_references` |
+| X12 checks | 4 | src/stage4_reconcile/x12_checks.py | Done | tests/stage4_reconcile/test_reconcile.py | Checks a and b |
+| FHIR checks | 4 | src/stage4_reconcile/fhir_checks.py | Done | tests/stage4_reconcile/test_reconcile.py | Checks c and d |
+| Report | 4 | src/stage4_reconcile/report.py | Done | tests/stage4_reconcile/test_reconcile.py | `write_report`, `assert_ok` |
+| Reconcile entry point | 4 | src/stage4_reconcile/reconcile.py | Done | tests/stage4_reconcile/test_reconcile.py | `reconcile` |
