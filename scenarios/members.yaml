@@ -119,7 +119,7 @@ members:
       - claim_id: "CLM-1001"
         clinic_id: "hanover"
         service_date: "2026-10-06"
-        payment_date: "2026-10-20"
+        payment_date: "2026-10-14"
         status: "paid"
         lines:
           - service_category: "primary_care"
@@ -156,7 +156,7 @@ members:
       - claim_id: "CLM-1002"
         clinic_id: "hanover"
         service_date: "2026-09-15"
-        payment_date: "2026-09-29"
+        payment_date: "2026-09-30"
         status: "paid"
         lines:
           - service_category: "specialist"
@@ -214,7 +214,7 @@ members:
       - claim_id: "CLM-1004"
         clinic_id: "hanover"
         service_date: "2026-09-22"
-        payment_date: "2026-10-06"
+        payment_date: "2026-09-30"
         status: "denied"
         lines:
           - service_category: "procedure"
@@ -242,7 +242,7 @@ members:
       - claim_id: "CLM-1005"
         clinic_id: "hanover"
         service_date: "2026-10-13"
-        payment_date: "2026-10-27"
+        payment_date: "2026-10-28"
         status: "paid"
         lines:
           - service_category: "primary_care"
@@ -256,7 +256,7 @@ members:
       - claim_id: "CLM-1006"            # identical second submission of the same visit
         clinic_id: "hanover"
         service_date: "2026-10-13"
-        payment_date: "2026-10-27"
+        payment_date: "2026-10-28"
         status: "denied"
         lines:
           - service_category: "primary_care"
@@ -284,7 +284,7 @@ members:
       - claim_id: "CLM-1007"
         clinic_id: "riverbend"
         service_date: "2026-10-09"
-        payment_date: "2026-10-23"
+        payment_date: "2026-10-30"
         status: "denied"
         lines:
           - service_category: "imaging"
@@ -340,7 +340,7 @@ members:
       - claim_id: "CLM-1009"
         clinic_id: "hanover"
         service_date: "2026-09-09"
-        payment_date: "2026-09-23"
+        payment_date: "2026-09-30"
         status: "paid"
         lines:
           - service_category: "specialist"
@@ -368,7 +368,7 @@ members:
       - claim_id: "CLM-1011"
         clinic_id: "hanover"
         service_date: "2026-10-07"
-        payment_date: "2026-10-21"
+        payment_date: "2026-10-14"
         status: "paid"
         lines:
           - service_category: "specialist"
@@ -411,7 +411,7 @@ members:
       - claim_id: "CLM-1013"
         clinic_id: "hanover"
         service_date: "2026-10-15"
-        payment_date: "2026-10-29"
+        payment_date: "2026-10-28"
         status: "paid"
         lines:
           - service_category: "primary_care"
@@ -440,7 +440,7 @@ members:
       - claim_id: "CLM-1014"
         clinic_id: "hanover"
         service_date: "2026-10-02"
-        payment_date: "2026-10-16"
+        payment_date: "2026-10-14"
         status: "denied"
         lines:
           - service_category: "primary_care"
