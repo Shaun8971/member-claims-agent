@@ -33,3 +33,8 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 
 ### 2026-11-10: Git identity confirmed
 - Decision (Shaunak): the existing global git `user.name` and `user.email` are correct and are used for all commits.
+
+### 2026-11-10: LLM gateway is Dartmouth Open WebUI serving Claude Sonnet 5.5
+- Facts (Shaunak): gateway `https://chat.dartmouth.edu/api`, model `claude-sonnet-5-5`, auth with an Open WebUI API key (added by Shaunak later, in `.env` only).
+- Options: (a) call Anthropic's native Messages API directly; (b) call Open WebUI's chat endpoint, which normally uses an OpenAI-style request format even for Claude models.
+- Decision: write `src/llm/client.py` against the Open WebUI gateway (b), since that is the only allowed network target. The exact request format and tool-calling support will be verified with one tiny call once the key exists, and this entry updated. Only `client.py` knows the format, so nothing else changes if it differs.
