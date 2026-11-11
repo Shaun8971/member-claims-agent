@@ -38,3 +38,9 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 - Facts (Shaunak): gateway `https://chat.dartmouth.edu/api`, model `claude-sonnet-5-5`, auth with an Open WebUI API key (added by Shaunak later, in `.env` only).
 - Options: (a) call Anthropic's native Messages API directly; (b) call Open WebUI's chat endpoint, which normally uses an OpenAI-style request format even for Claude models.
 - Decision: write `src/llm/client.py` against the Open WebUI gateway (b), since that is the only allowed network target. The exact request format and tool-calling support will be verified with one tiny call once the key exists, and this entry updated. Only `client.py` knows the format, so nothing else changes if it differs.
+
+### 2026-11-10: API key was committed to GitHub by mistake (safety stop 5)
+- What happened: a `.env` file containing a real Open WebUI key was created through the GitHub web editor, so it entered git history (commit `1dffcba`) of the private repo.
+- Options: (1) revoke and replace the key; (2) also remove the file from the current tree; (3) rewrite history and force-push.
+- Decision (Shaunak): revoke the key and issue a new one, and remove `.env` from the repo. History is not rewritten, because the old key is dead once revoked. The new key goes only in the local, git-ignored `.env`. Never create or edit `.env` on github.com.
+- Also: the web edits put spaces around `=` in `.env.example`; restored the clean version.
