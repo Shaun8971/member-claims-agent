@@ -49,3 +49,36 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 - Verified with one tiny call each: `POST {gateway}/chat/completions` with `Authorization: Bearer <key>` uses the OpenAI-style request and response format, and tool calling (`tools`, `tool_calls`) works. `src/llm/client.py` will use this format.
 - The gateway's model ID is `anthropic.claude-sonnet-5-5` (the bare name `claude-sonnet-5-5` returns "Model not found"). Same model Shaunak chose, only the gateway's prefix. Updated `.env.example`, `config.yaml`, and local `.env`.
 - Usage comes back in `usage` (prompt and completion tokens), which the client will log for cost tracking.
+
+## Phase 1 decisions (Claude Code)
+
+### 2026-11-10: Group and reason codes for Sofia and Marcus (spec said "verify and log")
+- Sofia (out of network): PR-242. Options: CO-242 (provider absorbs it) or PR-242 (member owes it). The spec says the claim is listed as patient responsibility, so PR. CARC 242 is the standard "service not provided by a network provider" reason as far as we know.
+- Marcus (other coverage is primary): CO-22. Options: CO-22 (denied because another plan pays first, provider bills that plan), OA-23 (impact of the other payer's payment). A full denial for coordination of benefits is normally CO-22.
+- **Not verified against the official list.** Network access is limited to the allowed systems, so the official CARC list could not be consulted. Shaunak should confirm 22 and 242 on the public code list. Explanations are our own words, codes by number only (CLAUDE.md rule 8).
+
+### 2026-11-10: Accumulator rules (our simplification)
+- Deductible progress counts only PR-1. Out-of-pocket progress counts PR-1, PR-2 and PR-3. PR-242 (out-of-network) does not count toward out-of-pocket, as is typical for non-covered services.
+- `prior_deductible_used` and `prior_oop_used` represent money applied earlier in 2026 by claims not listed in the file. Rule enforced by the checker: used = prior + listed claims. This is how "Deductible now $1,150 of $3,000" (Maria) and Kevin's $6,600 are reached without inventing extra claims.
+- Core HMO: copays apply to primary care and specialist visits (no deductible on those); the deductible and 20 percent coinsurance apply to imaging and labs only. Saver HDHP: deductible then 20 percent coinsurance on everything, no copays.
+
+### 2026-11-10: Exact amounts chosen (spec said amounts may be adjusted only to make X12 balance)
+- No spec amount was changed. Added amounts the spec left open: Maria's two lines (visit billed 220 + labs billed 180 = 400, allowed 170 + 150 = 320); Emily's visit (billed 180, CO-45 55, PR-3 25, paid 100); Priya's visit (billed 160, CO-45 40, PR-3 25, paid 95); Sofia's visit billed 300; Marcus's claim billed 700; Kevin's four claims (billed 900, 3000, 1500, 600; PR-2 sum 910); prior accumulators for each member.
+
+### 2026-11-10: Claim status "paid" means "processed and covered", not "money was sent"
+- Found by the validator: Maria's claim is covered but paid $0 because all of it goes to her deductible. A rule "paid claims must pay more than $0" was wrong, so the rule is now "covered claims must have an allowed amount". Denied claims must pay $0.
+
+### 2026-11-10: Money uses exact decimals, not floats
+- Options: floats, integer cents, `Decimal`. Chose `Decimal` with a 2-decimal check so YAML values like 0.10 stay exact and the X12 balance checks (Phase 3) are exact.
+
+### 2026-11-10: Validation split into three modules
+- `scenario.py` (shapes and per-line balance), `scenario_checks.py` (cross-record rules: IDs, network, cost-sharing replay, accumulators, NPI and date guards), `scenario_loader.py` (read file, raise one error listing every problem). The checker replays each member's claims in date order against the plan rules, which is stricter than the spec's minimum and catches typos in amounts.
+
+### 2026-11-10: Synthetic-data safeguards
+- Top-level `synthetic: true` is required. Phones must match 555-01xx. Clinic NPIs must FAIL the public NPI check-digit test, so none can be a real provider's number. Member IDs are `GHP-SYN-xxxxxx`.
+
+### 2026-11-10: Added fields beyond the spec's list (data that FHIR and the 271 need)
+- `date_of_birth` (synthetic) per member, a fictional street address per clinic, and `procedure_code` plus our own `service_description` per claim line. Procedure codes are referenced by number only; no licensed code descriptions are copied.
+
+### 2026-11-10: Directory text for Hanover kept as in the spec
+- The spec lists Hanover as "primary care and specialists", yet Maria has labs and Daniel a procedure billed there. Kept both as the spec says. `find_provider("lab")` will therefore point to Riverbend. Shaunak may want to widen Hanover's service list; this changes what members see, so it is left for him.

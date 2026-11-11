@@ -4,6 +4,16 @@ A chat agent for a fictional health plan (Granite Health Plan) that explains a m
 
 > Full README (architecture diagram, code map, results) is written in Phase 9. See `BUILD_SPEC.md` for the plan.
 
+## Code map
+
+| Folder | Stage | Purpose |
+|---|---|---|
+| `scenarios/` | input | `members.yaml`, the single source of truth (all synthetic) |
+| `reference/` | 8 | Plain-language code explanations and glossary |
+| `src/models/` | shared | Pydantic models every stage uses, plus scenario validation |
+| `tests/` | all | pytest, mirrors `src/` |
+| others | 1 to 9 | Added in later phases; see `BUILD_SPEC.md` Section 4 |
+
 ## Setup from scratch
 
 Run these from the repo root, in order.
@@ -23,4 +33,8 @@ git init -b main                              # start version control
 # On github.com, create an empty PRIVATE repo named member-claims-agent (no README)
 git remote add origin <repo-url>              # point this folder at that GitHub repo
 git push -u origin main                       # upload the first commit
+```
+
+```bash
+.venv/bin/python -m pytest -q                 # run all tests (offline, no LLM calls)
 ```
