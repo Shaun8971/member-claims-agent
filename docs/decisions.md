@@ -44,3 +44,8 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 - Options: (1) revoke and replace the key; (2) also remove the file from the current tree; (3) rewrite history and force-push.
 - Decision (Shaunak): revoke the key and issue a new one, and remove `.env` from the repo. History is not rewritten, because the old key is dead once revoked. The new key goes only in the local, git-ignored `.env`. Never create or edit `.env` on github.com.
 - Also: the web edits put spaces around `=` in `.env.example`; restored the clean version.
+
+### 2026-11-10: Gateway verified (request format, model ID, tool calling)
+- Verified with one tiny call each: `POST {gateway}/chat/completions` with `Authorization: Bearer <key>` uses the OpenAI-style request and response format, and tool calling (`tools`, `tool_calls`) works. `src/llm/client.py` will use this format.
+- The gateway's model ID is `anthropic.claude-sonnet-5-5` (the bare name `claude-sonnet-5-5` returns "Model not found"). Same model Shaunak chose, only the gateway's prefix. Updated `.env.example`, `config.yaml`, and local `.env`.
+- Usage comes back in `usage` (prompt and completion tokens), which the client will log for cost tracking.

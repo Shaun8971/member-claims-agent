@@ -8,7 +8,7 @@ fhir:
 
 llm:
   # Model used for explaining and classifying. Changing it changes answer quality and cost.
-  model: "claude-sonnet-5-5"
+  model: "anthropic.claude-sonnet-5-5"
   # Sampling randomness. 0 = most repeatable answers; higher = more varied. Evals assume low values.
   temperature: 0.0
   # Hard cap on tokens in one reply. Lower = cheaper but may cut answers short.
