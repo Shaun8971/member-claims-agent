@@ -1,1 +1,5 @@
-"""Package marker. Real code arrives in a later phase."""
+"""LLM access. Everything goes through src/llm/client.py."""
+
+from src.llm.client import LLMCallLimit, LLMClient, LLMError, LLMResponse, MockLLM, ToolCall, Usage, get_llm
+
+__all__ = ["LLMCallLimit", "LLMClient", "LLMError", "LLMResponse", "MockLLM", "ToolCall", "Usage", "get_llm"]

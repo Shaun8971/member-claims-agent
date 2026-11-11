@@ -9,12 +9,21 @@ fhir:
 llm:
   # Model used for explaining and classifying. Changing it changes answer quality and cost.
   model: "anthropic.claude-sonnet-5-5"
-  # Sampling randomness. 0 = most repeatable answers; higher = more varied. Evals assume low values.
-  temperature: 0.0
+  # Sampling randomness sent to the model. The gateway's Sonnet 5.5 ONLY accepts 1 (found by testing), so the default is null = do not send the setting.
+  temperature: null
   # Hard cap on tokens in one reply. Lower = cheaper but may cut answers short.
   max_output_tokens: 800
   # When true, no network call is made; canned replies are returned. Tests set this to true.
   mock_mode: false
+  # Estimated price in US dollars per million input (prompt) tokens. Only used for the cost estimate in logs and the demo.
+  # This is a placeholder estimate, NOT a quote: set it to the gateway's real price. A wrong value only skews the cost numbers.
+  price_per_million_input_usd: 3.0
+  # Estimated price in US dollars per million output (reply) tokens. Same caveat as above.
+  price_per_million_output_usd: 15.0
+  # Seconds to wait for one LLM reply before retrying. Raise it if the gateway is slow.
+  timeout_seconds: 90
+  # How many times to retry after a network error, rate limit, or server error. 0 = never retry.
+  max_retries: 2
 
 paths:
   # Where generated X12 text files are written (Stage 1).
