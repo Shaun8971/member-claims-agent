@@ -51,3 +51,8 @@
 - `src/stage7_agent/conversation.py` and `replies.py`: the full pipeline (screen, agent, guard) with fixed replies, enforced handoffs, regenerate-then-fallback.
 - `MeteredLLM` so all calls are counted; EOB item categories; precomputed write-off totals; accumulator note.
 - 133 new tests (299 total), including the spec's multi-turn scenarios (Robert, Marcus, Priya) end to end.
+
+## Phase 7
+
+- `app/streamlit_app.py` (demo UI) and `app/panel.py` (tester panel data, no Streamlit).
+- 10 new tests in `tests/app/` (headless page tests plus one live-data render test).

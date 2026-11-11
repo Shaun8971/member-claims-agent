@@ -55,3 +55,5 @@
 | Guard grader | 9 | src/stage9_guard/grader.py | Done | tests/stage9_guard/test_guard.py | `grade_reply` (LLM, layer 2) |
 | Fixed replies | 6, 9 | src/stage7_agent/replies.py | Done | tests/stage7_agent/test_conversation.py | Canned texts and agent hints |
 | Conversation | 6 to 9 | src/stage7_agent/conversation.py | Done | tests/stage7_agent/test_conversation.py | `Conversation.send`, routing, guard loop |
+| Tester panel data | demo | app/panel.py | Done | tests/app/test_app.py | `list_members`, `build_panel` |
+| Streamlit demo | demo | app/streamlit_app.py | Done | tests/app/test_app.py | Run: `.venv/bin/streamlit run app/streamlit_app.py` |

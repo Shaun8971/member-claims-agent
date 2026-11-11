@@ -212,3 +212,17 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 
 ### 2026-11-11: Metering
 - Every LLM call (agent, classifier, grader) goes through `MeteredLLM`, which adds usage to the conversation's meter. The metrics panel in the app and the cost numbers in the eval use it.
+
+## Phase 7 decisions (Claude Code)
+
+### 2026-11-11: Demo layout and behavior
+- Layout: sidebar with the 10 members and plan name (read from FHIR); main area split into the chat (left) and the tester panel (right); banner "Demo with synthetic data only." at the top; "Reset conversation" button per member; a "Metrics for this conversation" expander. The discharge agent's UI was not available to copy, so this is a plain, readable layout built to the Section 6 Phase 7 list.
+- Each member has their OWN `Conversation` object, created by the app with that member's ID (D7). Switching members never mixes chats; reset clears only the chosen member's.
+- The tester panel is built by code from FHIR using the same tool methods the agent uses, called directly so panel reads do not appear in the agent's logs or its grounding data. The scenario label and tester hint come from members.yaml and are shown only here.
+- Handoffs show as a card with member ID, claim IDs, priority, reason, handoff ID, the member's words, what the agent already said, the note for the rep, and any flags. Urgent cards use a red box and start with "URGENT:".
+- If the LLM gateway fails, the member sees "Sorry, the assistant is unavailable right now" instead of an error trace.
+- The cost shown in the metrics uses the placeholder prices in config.yaml and says so.
+- Test hook: the page reads `st.session_state["services"]` if present (tests install an in-memory source and a mock LLM); otherwise it connects to HAPI and the real LLM.
+
+### 2026-11-11: Testing the UI
+- Streamlit's headless `AppTest` drives the real page script (no browser): greeting, banner, member switching, handoff card, urgent card, reset, metrics, outage message. One live test renders the page from the real HAPI server without sending any chat message, so it costs nothing. The app was also started with `streamlit run` and answered its health check.

@@ -23,6 +23,7 @@ A chat agent for a fictional health plan (Granite Health Plan) that explains a m
 | `src/stage9_guard/` | 9 | Output guard: promises, medical advice, other members' names, grounded numbers |
 | `src/handoff/` | 7, 8 | Handoff package builder and local queue |
 | `src/observability/` | shared | Event log (identifiers and numbers only, never text) |
+| `app/` | demo | Streamlit demo: member list, chat, tester panel, handoff cards, metrics |
 | `src/models/` | shared | Pydantic models every stage uses, plus scenario validation |
 | `tests/` | all | pytest, mirrors `src/` |
 | others | 1 to 9 | Added in later phases; see `BUILD_SPEC.md` Section 4 |
@@ -58,4 +59,8 @@ git push -u origin main                       # upload the first commit
 
 ```bash
 .venv/bin/python -m src.build                 # stages 1 to 5 (needs hapi-payer running), then all tests
+```
+
+```bash
+.venv/bin/streamlit run app/streamlit_app.py  # the demo (needs hapi-payer running and data loaded by src.build)
 ```
