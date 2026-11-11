@@ -34,3 +34,13 @@ paths:
   handoff_dir: "data/handoffs"
   # Where the event log (JSON lines, no message text) is written.
   log_dir: "data/logs"
+
+screen:
+  # When true, an LLM intent classifier runs as the SECOND layer of the input screen (the rules always run first).
+  # Turning it off removes the second layer and the cost of one small LLM call per message; the safety design assumes it is on.
+  llm_classifier: true
+
+guard:
+  # When true, an LLM grader runs as the SECOND layer of the output guard (the code rules always run first).
+  # Turning it off saves one LLM call per reply but removes the second safety layer.
+  llm_grader: true
