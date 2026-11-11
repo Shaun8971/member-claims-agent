@@ -10,6 +10,8 @@ A chat agent for a fictional health plan (Granite Health Plan) that explains a m
 |---|---|---|
 | `scenarios/` | input | `members.yaml`, the single source of truth (all synthetic) |
 | `reference/` | 8 | Plain-language code explanations and glossary |
+| `src/stage1_generate/` | 1 | Turns `members.yaml` into X12 835 and 271 files in `data/x12/` |
+| `src/stage2_parse/` | 2 | Reads X12 text into clean Python models (delimiters come from ISA) |
 | `src/models/` | shared | Pydantic models every stage uses, plus scenario validation |
 | `tests/` | all | pytest, mirrors `src/` |
 | others | 1 to 9 | Added in later phases; see `BUILD_SPEC.md` Section 4 |
@@ -37,4 +39,8 @@ git push -u origin main                       # upload the first commit
 
 ```bash
 .venv/bin/python -m pytest -q                 # run all tests (offline, no LLM calls)
+```
+
+```bash
+.venv/bin/python -m src.stage1_generate.run   # write the synthetic X12 835 and 271 files into data/x12/
 ```

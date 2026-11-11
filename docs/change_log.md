@@ -10,3 +10,11 @@
 - Added `reference/adjustment_codes.yaml` (9 reason codes, 3 group codes) and `reference/glossary.yaml` (22 terms), in our own words.
 - Added pydantic models and validation in `src/models/` (shapes, balance, network, cost-sharing replay, accumulators, synthetic guards).
 - 24 tests in `tests/models/`.
+
+## Phase 2
+
+- Stage 1: X12 generator (`src/stage1_generate/`): 835 per clinic payment (6 files), 271 per member (10 files). Run with `.venv/bin/python -m src.stage1_generate.run`.
+- Stage 2: X12 parser (`src/stage2_parse/`): tokenizer that reads delimiters from ISA, envelope checks, 835 reader (BPR, TRN, DTM, N1, CLP, NM1, SVC, CAS, PLB) and 271 reader (EB, MSG, DMG, DTP).
+- Shared models in `src/models/x12.py`; `src/config.py` for paths.
+- members.yaml: `payment_date` values batched (no amounts changed).
+- 28 new tests (52 total): round trip, other delimiters, 14 malformed-input cases.

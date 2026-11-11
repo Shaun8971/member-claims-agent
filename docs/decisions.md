@@ -55,7 +55,7 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 ### 2026-11-10: Group and reason codes for Sofia and Marcus (spec said "verify and log")
 - Sofia (out of network): PR-242. Options: CO-242 (provider absorbs it) or PR-242 (member owes it). The spec says the claim is listed as patient responsibility, so PR. CARC 242 is the standard "service not provided by a network provider" reason as far as we know.
 - Marcus (other coverage is primary): CO-22. Options: CO-22 (denied because another plan pays first, provider bills that plan), OA-23 (impact of the other payer's payment). A full denial for coordination of benefits is normally CO-22.
-- **Not verified against the official list.** Network access is limited to the allowed systems, so the official CARC list could not be consulted. Shaunak should confirm 22 and 242 on the public code list. Explanations are our own words, codes by number only (CLAUDE.md rule 8).
+- **Confirmed by Shaunak (2026-11-11):** CARC 22 and 242 both exist in the official code list. (We could not check from the build environment, so he did.) Explanations are our own words, codes by number only (CLAUDE.md rule 8).
 
 ### 2026-11-10: Accumulator rules (our simplification)
 - Deductible progress counts only PR-1. Out-of-pocket progress counts PR-1, PR-2 and PR-3. PR-242 (out-of-network) does not count toward out-of-pocket, as is typical for non-covered services.
@@ -81,4 +81,31 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 - `date_of_birth` (synthetic) per member, a fictional street address per clinic, and `procedure_code` plus our own `service_description` per claim line. Procedure codes are referenced by number only; no licensed code descriptions are copied.
 
 ### 2026-11-10: Directory text for Hanover kept as in the spec
-- The spec lists Hanover as "primary care and specialists", yet Maria has labs and Daniel a procedure billed there. Kept both as the spec says. `find_provider("lab")` will therefore point to Riverbend. Shaunak may want to widen Hanover's service list; this changes what members see, so it is left for him.
+- The spec lists Hanover as "primary care and specialists", yet Maria has labs and Daniel a procedure billed there. Kept both as the spec says. `find_provider("lab")` will therefore point to Riverbend. Shaunak reviewed this on 2026-11-11 and accepted it as is (prototype: small technicalities are fine).
+
+## Phase 2 decisions (Claude Code)
+
+### 2026-11-11: Shaunak's review of Phase 1
+- Confirmed CARC 22 and 242. Accepted the Hanover directory wording and the accumulator and network simplifications as fine for a prototype. Confirmed the old API key was revoked and replaced.
+
+### 2026-11-11: Payment dates batched so one 835 covers several members
+- Found while testing: with the first payment dates I picked, only 1 of 12 payment files covered more than one member. The spec says "one 835 per clinic payment (covering several members)", so `payment_date` values in members.yaml were moved so each clinic pays on a few dates (Hanover Sep 30, Oct 14, Oct 28; Riverbend Oct 7 and Oct 30; Maple Ridge Oct 2). No amounts changed. Result: 6 payment files, 4 of them with several members, plus 10 benefit files = 16 files.
+
+### 2026-11-11: X12 layout choices (generator and parser)
+- Public structure only: 005010X221A1 for the 835 and 005010X279A1 for the 271 (public version IDs). No implementation guide text was copied (CLAUDE.md rule 8).
+- Test marker: ISA15 is `T` (test data) in every file, because all data is synthetic.
+- Repeatable output: ISA date and time are fixed (payment date, or 2026-11-01 for 271s, time 1200), so regenerating gives identical files.
+- Payment with nothing sent (total $0, e.g. everything went to a deductible): BPR01 `H` and method `NON`. Otherwise `I` and `CHK`.
+- CLP05 (patient responsibility) is the sum of all PR adjustments, including PR-242. CLP02 is `1` for processed and `4` for denied. CLP06 is `HM` for the HMO and `CI` for the HDHP (our choice).
+- Adjustments are written at the service-line level (CAS after each SVC). The parser also accepts claim-level CAS and PLB, because real files have them, and has a test for both.
+- 271 benefits use EB codes: `1` active, `C` deductible, `G` out-of-pocket, `B` copay, `A` coinsurance. Period qualifiers: `23` yearly, `24` used, `29` remaining. Service types: 98 office visit (primary care and specialist), 4 imaging, 5 lab, 2 procedure, 30 general. Plan type: `HM` for the HMO, `PR` for the HDHP.
+- **These code values were written from general knowledge and could not be checked against the licensed guides.** They only need to be consistent between our generator and parser (a test proves the round trip). If this ever reads a real payer's file, check them first.
+- The service category (primary care vs specialist) is carried as MSG text after the EB (for example `MSG*SPECIALIST`), because both use service type 98.
+- The 271 "information receiver" is a synthetic `MEMBER PORTAL` with a made-up tax ID `999000001`.
+
+### 2026-11-11: Parser is strict about unknown segments
+- Options: skip unknown segments quietly, or fail. Chose fail with the segment number, so typos and unsupported content are noticed (spec asks for clear errors). The set of allowed segments is a constant at the top of each reader.
+
+### 2026-11-11: Layout of the parser and shared models
+- `src/models/x12.py` holds the delimiter, segment and parsed-result models (stages talk only through models). Parser split: `tokenizer.py` (delimiters from ISA, split), `envelope.py` (ISA/GS/ST counts and control numbers), `fields.py` (typed values), `reader_835.py`, `reader_271.py`, `errors.py`.
+- `src/config.py` added to read `config.yaml` paths.
