@@ -28,7 +28,7 @@ import json
 from dataclasses import dataclass, field
 
 from src.handoff import create_handoff
-from src.llm.client import LLMResponse, Usage
+from src.llm.client import LLMResponse, MeteredLLM, Usage
 from src.models.handoff import URGENT_REASONS, HandoffCard
 from src.stage7_agent.prompt import build_system_prompt
 from src.stage8_tools import TOOL_SCHEMAS, MemberTools
@@ -86,9 +86,9 @@ class AgentSession:
     def __init__(self, member_id: str, first_name: str, source: FhirSource, llm):
         self.member_id = member_id  # the lock; never changes during the session
         self.first_name = first_name
-        self.llm = llm
-        self.history: list[dict] = []  # chat messages in OpenAI format (user, assistant, tool)
         self.usage = UsageMeter()
+        self.llm = MeteredLLM(llm, self.usage)  # every LLM call in this conversation (agent, classifier, grader) is counted
+        self.history: list[dict] = []  # chat messages in OpenAI format (user, assistant, tool)
         self.handoffs: list[HandoffCard] = []
         self.ended = False  # true after a threat-of-harm handoff (D10): the normal conversation stops
         self.tools = MemberTools(member_id, source, on_handoff=self._handoff_from_tool)
@@ -133,10 +133,29 @@ class AgentSession:
             hint: optional one-turn instruction from the input screen, added to the system prompt.
         """
         self.history.append({"role": "user", "content": member_text})
+        return self._run_loop(hint)
+
+    def regenerate(self, hint: str) -> str:
+        """Throw away the last final reply (the guard blocked it) and write a new one, guided by `hint`.
+
+        The earlier tool calls and results of the turn are kept, so the model can reuse them.
+        """
+        if self.history and self.history[-1]["role"] == "assistant" and not self.history[-1].get("tool_calls"):
+            self.history.pop()
+        return self._run_loop(hint)
+
+    def replace_last_reply(self, text: str) -> None:
+        """Swap the last final reply in the history for `text` (used when the guard sends a safe fallback instead)."""
+        if self.history and self.history[-1]["role"] == "assistant":
+            self.history[-1] = {"role": "assistant", "content": text}
+        else:
+            self.history.append({"role": "assistant", "content": text})
+
+    def _run_loop(self, hint: str | None) -> str:
+        """Call the LLM, run requested tools, repeat until a final text reply (at most MAX_STEPS round trips)."""
         system = {"role": "system", "content": build_system_prompt(self.first_name, hint)}
         for _ in range(MAX_STEPS):
             response: LLMResponse = self.llm.chat([system, *self.history], tools=TOOL_SCHEMAS, purpose="agent")
-            self.usage.add(response.usage)
             if not response.tool_calls:
                 text = (response.content or "").strip()
                 self.history.append({"role": "assistant", "content": text})

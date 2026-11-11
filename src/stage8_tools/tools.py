@@ -81,6 +81,16 @@ def _typed(entries: list[dict]) -> dict[str, Decimal]:
     }
 
 
+def _write_off(items: list[dict]) -> Decimal:
+    """Total of the clinic's CO-45 write-offs across items (billed minus allowed on a covered claim). Computed here so the model never adds."""
+    total = Decimal("0")
+    for item in items:
+        for e in item["adjudication"]:
+            if "reason" in e and e["category"]["coding"][0]["code"] == "CO" and e["reason"]["coding"][0]["code"] == "45":
+                total += _money_value(e["amount"])
+    return total
+
+
 def _source(resource: dict, **extra) -> dict:
     """A source reference the agent can cite: resource type and ID, plus date and clinic when known."""
     return {"type": resource["resourceType"], "id": resource["id"], **extra}
@@ -189,7 +199,7 @@ class MemberTools:
             out["deductible" if name == "deductible" else "out_of_pocket"] = {
                 "yearly_amount": usd(allowed), "used_so_far": usd(used), "remaining": usd(allowed - used),
             }
-        return {"data": {**out, "as_of": cer["created"]}, "sources": [_source(cer, date=cer["created"])]}
+        return {"data": {**out, "as_of": cer["created"], "note": "These totals cover the whole plan year so far, including earlier claims that may not appear in the claim list."}, "sources": [_source(cer, date=cer["created"])]}
 
     def list_claims(self) -> dict:
         rows, sources = [], []
@@ -199,7 +209,7 @@ class MemberTools:
             rows.append({
                 "claim_id": cid, "service_date": eob["billablePeriod"]["start"], "clinic": clinic, "status": eob["disposition"],
                 "billed": usd(totals["submitted"]), "allowed": usd(totals["eligible"]), "plan_paid": usd(totals["benefit"]),
-                "record_lists_as_member_share": usd(totals["memberliability"]),
+                "clinic_write_off": usd(_write_off(eob["item"])), "record_lists_as_member_share": usd(totals["memberliability"]),
             })
             sources.append(_source(eob, date=eob["billablePeriod"]["start"], clinic=clinic))
             self.claims_seen.add(cid)
@@ -227,6 +237,7 @@ class MemberTools:
                     info = self.reference.codes.get(code)
                     adjustments.append({"group": group, "code": code, "label": f"{group}-{code}", "amount": usd(_money_value(e["amount"])), "meaning": info.short_name if info else "not in our reference list"})
             lines.append({
+                "service_type": CATEGORY_LABEL.get(item.get("category", {}).get("coding", [{}])[0].get("code", ""), "not recorded"),
                 "procedure_code": item["productOrService"]["coding"][0]["code"], "billed": usd(amounts["submitted"]), "allowed": usd(amounts["eligible"]),
                 "plan_paid": usd(amounts["benefit"]), "toward_deductible": usd(amounts.get("deductible", 0)),
                 "copay": usd(amounts.get("copay", 0)), "coinsurance": usd(amounts.get("coinsurance", 0)), "adjustments": adjustments,
@@ -238,7 +249,7 @@ class MemberTools:
                 "claim_id": claim_id, "service_date": eob["billablePeriod"]["start"], "clinic": clinic, "status": eob["disposition"],
                 "payment_date": eob["payment"]["date"], "lines": lines,
                 "totals": {"billed": usd(totals["submitted"]), "allowed": usd(totals["eligible"]), "plan_paid": usd(totals["benefit"]),
-                           "record_lists_as_member_share": usd(totals["memberliability"])},
+                           "clinic_write_off": usd(_write_off(eob["item"])), "record_lists_as_member_share": usd(totals["memberliability"])},
             },
             "sources": [_source(eob, date=eob["billablePeriod"]["start"], clinic=clinic)],
         }

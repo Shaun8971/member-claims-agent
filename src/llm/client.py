@@ -172,8 +172,30 @@ class MockLLM:
 
 
 # =============================================================================
-# SECTION 4: get_llm factory
+# SECTION 4: MeteredLLM and the get_llm factory
 # =============================================================================
+class MeteredLLM:
+    """Wraps any LLM client and adds every call's usage to a meter (the per-conversation totals shown in the app).
+
+    Why: the agent, the input screen's classifier and the output guard's grader all make calls; wrapping once
+    means every call is counted, whoever makes it. Other attributes (like a mock's `calls_made`) pass through.
+    """
+
+    def __init__(self, inner, meter):
+        self.inner = inner
+        self.meter = meter
+
+    def chat(self, messages: list[dict], tools: list[dict] | None = None, purpose: str = "agent") -> LLMResponse:
+        """Call the wrapped client and record the usage."""
+        response = self.inner.chat(messages, tools=tools, purpose=purpose)
+        self.meter.add(response.usage)
+        return response
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+
+
 def get_llm(mock: bool | None = None, max_calls: int | None = None):
     """Return a MockLLM if mock is true (or config llm.mock_mode is true), else the real client."""
     if mock if mock is not None else load_config()["llm"]["mock_mode"]:

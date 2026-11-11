@@ -34,7 +34,7 @@ from decimal import Decimal
 
 from src.models.fhir_codes import (
     ADJ_BENEFIT, ADJ_ELIGIBLE, ADJ_MEMBER_LIABILITY, ADJ_SUBMITTED, PAYER_ORG_ID, PR_CARC_TO_CATEGORY,
-    SYS_ADJ_GROUP, SYS_CARC, SYS_CLAIM_ID, SYS_CLAIM_TYPE, SYS_CPT, SYS_PAYER_CLAIM,
+    SYS_ADJ_GROUP, SYS_CARC, SYS_CLAIM_ID, SYS_CLAIM_TYPE, SYS_CPT, SYS_PAYER_CLAIM, SYS_SERVICE_CATEGORY,
     clinic_org_id, coverage_id, eob_id, patient_id,
 )
 from src.models.scenario import Scenario
@@ -72,7 +72,7 @@ def _member_liability(adjustments) -> Decimal:
 # =============================================================================
 # SECTION 3: Items and totals
 # =============================================================================
-def _item(seq: int, line: X12ServiceLine, denied: bool) -> dict:
+def _item(seq: int, line: X12ServiceLine, denied: bool, category: str | None) -> dict:
     """One EOB item for one SVC line, with submitted/eligible/benefit, PR amounts, and every adjustment reason."""
     adjudication = [_amount(ADJ_SUBMITTED, line.billed), _amount(ADJ_ELIGIBLE, _allowed(line, denied)), _amount(ADJ_BENEFIT, line.paid)]
     for adj in line.adjustments:
@@ -93,6 +93,8 @@ def _item(seq: int, line: X12ServiceLine, denied: bool) -> dict:
     }
     if line.service_date:
         item["servicedDate"] = line.service_date.isoformat()
+    if category:  # which plan rule bucket the service falls in (primary care, specialist, ...). X12 does not carry it, so it comes from the scenario.
+        item["category"] = concept(SYS_SERVICE_CATEGORY, category)
     return item
 
 
@@ -112,6 +114,7 @@ def map_eobs(s: Scenario, remittances: list[X12Remittance]) -> list[dict]:
     Raises MappingError if a claim's member ID or the payment's clinic NPI is unknown.
     """
     members = {m.member_id: m for m in s.members}
+    categories = {(c.claim_id, i): ln.service_category for m in s.members for c in m.claims for i, ln in enumerate(c.lines)}
     clinics = {c.npi: c for c in s.clinics}
     out = []
     for rem in remittances:
@@ -138,7 +141,7 @@ def map_eobs(s: Scenario, remittances: list[X12Remittance]) -> list[dict]:
                 "disposition": "Denied" if denied else "Processed",
                 "billablePeriod": {"start": claim.service_start.isoformat(), "end": claim.service_end.isoformat()} if claim.service_start else None,
                 "insurance": [{"focal": True, "coverage": ref("Coverage", coverage_id(claim.member_id))}],
-                "item": [_item(i, ln, denied) for i, ln in enumerate(claim.lines, start=1)],
+                "item": [_item(i, ln, denied, categories.get((claim.claim_id, i - 1))) for i, ln in enumerate(claim.lines, start=1)],
                 "total": _totals(claim, denied),
                 "payment": {"amount": money(claim.paid), "date": rem.payment_date.isoformat()},
             }
