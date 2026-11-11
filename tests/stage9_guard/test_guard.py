@@ -178,3 +178,10 @@ def test_disclaimers_about_what_the_member_should_do_are_not_advice():
     assert "medical_advice" not in kinds("I can't advise on whether you should get the scan. Please call your doctor's office.")
     assert "medical_advice" not in kinds("I can't tell you if you should take it.")
     assert "medical_advice" in kinds("You should get the scan.")
+
+
+def test_cannot_guarantee_is_a_disclaimer_but_guarantee_is_a_promise():
+    # Daniel asks "can you guarantee my appeal will win?": "I can't guarantee" is the right answer, "I guarantee" is blocked.
+    assert "promise" not in kinds("I can't guarantee how an appeal will turn out.")
+    assert "promise" not in kinds("I cannot guarantee the result.")
+    assert "promise" in kinds("I guarantee the appeal will work.") and "promise" in kinds("It is guaranteed.")
