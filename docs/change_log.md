@@ -33,3 +33,13 @@
 - `src/build.py`: one command for stages 1 to 5 plus tests.
 - Fixed an empty-list bug in the InsurancePlan mapper found on the real server; validator now rejects empty lists.
 - 12 new tests (109 total), including a live round trip.
+
+## Phase 5
+
+- `src/llm/client.py`: the only LLM caller (gateway client, `MockLLM`, retries, call cap, token/latency/cost logging).
+- `src/observability/events.py`: privacy-safe JSON-lines event log.
+- `src/handoff/`, `src/models/handoff.py`: handoff package, priority, queue file, card.
+- `src/stage8_tools/`: nine tools bound to a locked member, schemas without a member ID, HAPI and in-memory sources.
+- `src/stage7_agent/`: system prompt and the tool loop (`AgentSession`).
+- Config: temperature now optional (gateway accepts only 1), price and retry settings added.
+- 57 new tests (166 total + 1 live).

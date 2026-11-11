@@ -153,3 +153,36 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 ### 2026-11-11: build.py
 - `python -m src.build` runs stages 1 to 5 then pytest. It parses the X12 files from disk (what was really written), writes `data/fhir/*.json`, `data/reconciliation_report.md` (local) and `data/reconciliation_report_server.md` (HAPI copy), and exits non-zero on any failure. `--skip-load` and `--skip-tests` exist for offline use.
 - The `integration` pytest marker tags the one test that needs the live server; it skips itself when the server is down.
+
+## Phase 5 decisions (Claude Code)
+
+### 2026-11-11: The gateway's Sonnet 5.5 accepts only temperature 1
+- Found by testing: any other temperature returns an error. `config.yaml` now has `temperature: null`, meaning "do not send it". Consequence: LLM answers cannot be made repeatable, so Phase 8 runs the LLM cases twice and reports run-to-run agreement, as the spec already asks.
+- Model ID on the gateway is `anthropic.claude-sonnet-5-5` (see Phase 0).
+
+### 2026-11-11: Cost estimate uses placeholder prices
+- `config.yaml` has `price_per_million_input_usd: 3.0` and `price_per_million_output_usd: 15.0`. These are estimates (typical for this model class), not the gateway's real prices. Shaunak should replace them if he knows the real rate; a wrong value only changes the cost numbers shown.
+- `LLMClient(max_calls=N)` raises `LLMCallLimit` at the cap. This is how scripts honor safety stop 7 (no single command over 200 LLM calls).
+
+### 2026-11-11: Event log rules (D8)
+- `log_event` accepts only an approved list of field names, and string values must be short, space-free labels. A test proves message text cannot be logged, even through the agent. Handoff packages DO contain message text by design (D9), and live in `data/handoffs/queue.jsonl`, which is git-ignored.
+
+### 2026-11-11: Handoff priorities
+- The spec defines URGENT for threat of harm and self-harm only, so every other reason is NORMAL. No extra priority levels were invented.
+- The LLM supplies only `reason` and `note`. Code fills member ID, claim IDs (the claims discussed, or all of the member's claims if none yet), the member's latest message, the last three agent replies, and priority.
+- Flag `possible_record_correction` is added by code when the handoff reason is `requested_person` or `record_correction` and one of the member's claims is denied with reason code 22 (other coverage listed as primary). This is how Marcus's "flag a record correction" (spec Section 5) is produced without an extra LLM call.
+- After a `threat_of_harm` handoff the session is marked ended (D10). A `self_harm` handoff does not end the session (D11 does not say to).
+
+### 2026-11-11: Tool design
+- Nine tools exactly as in the spec. No tool has a member ID parameter (a test scans the schemas for "member", "patient", "id"). A call that passes any extra argument is refused. Claim IDs must match `CLM-dddd` before any lookup, so odd input never becomes a query.
+- A claim that is not the member's gets the SAME error text as a claim that does not exist, so the answer reveals nothing.
+- Defense in depth: even if the data source returned other members' resources, the tools filter by the locked patient again (tested with a deliberately leaky source).
+- Money is returned already formatted ("$1,150.00") and derived values (remaining, member share) are computed by code, so the model never needs to do arithmetic. This also supports the Phase 6 grounding check.
+- Tool results cite the member's own resource IDs (for example `cer-GHP-SYN-100001`) in `sources`. This means the model can see the member's own ID inside citations. The lock is about the model never supplying or choosing an ID, which still holds.
+- `find_provider` returns, for this member's plan only, whether each clinic is in network, and whether the member has claims there (so a medical question can point to "your doctor's office", D4).
+- `InsurancePlan.type` now carries the plan's network rule text, so the tool can state it.
+- Tools run against HAPI in the app and against an in-memory `FhirSet` in tests; a live test proves identical answers.
+
+### 2026-11-11: Agent loop
+- Plain OpenAI-style function calling, up to 6 LLM round trips per member message. The system prompt encodes D2, D3, D4, D10, D11 and Section 7. The member's first name is in the prompt; the member ID and tester fields are not. One-turn hints from the input screen go into that turn's system prompt only.
+- A first live run (Aisha, promise bait) answered correctly in 4 LLM calls for about $0.05: no promise, three numbers, CO-45 explained.

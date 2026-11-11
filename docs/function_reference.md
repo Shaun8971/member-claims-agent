@@ -37,3 +37,12 @@
 | HAPI client | 5 | src/stage5_load/client.py | Done | tests/stage5_load/test_loader.py | `HapiClient`, `check_allowed_url` (only localhost:8081) |
 | Loader | 5 | src/stage5_load/loader.py | Done | tests/stage5_load/test_loader.py | `load_fhir`, `read_back`, `compare_sets` |
 | Build command | 1 to 5 | src/build.py | Done | run itself | `python -m src.build [--skip-load] [--skip-tests]` |
+| LLM client | shared | src/llm/client.py | Done | tests/llm/test_client.py | `LLMClient`, `MockLLM`, `get_llm`; only place that calls the LLM |
+| Event log | shared | src/observability/events.py | Done | tests/observability/test_events.py | `log_event` (no text allowed), `read_events` |
+| Handoff models | 7, 8 | src/models/handoff.py | Done | tests/handoff/test_handoff.py | Reasons, labels, package, card |
+| Handoff builder | 7, 8 | src/handoff/builder.py | Done | tests/handoff/test_handoff.py | `create_handoff`, queue file |
+| Tool sources | 8 | src/stage8_tools/source.py | Done | tests/stage8_tools/ | `HapiSource`, `InMemorySource` |
+| Tool schemas | 8 | src/stage8_tools/schemas.py | Done | tests/stage8_tools/test_tools.py | No member parameter anywhere |
+| Tools | 8 | src/stage8_tools/tools.py | Done | tests/stage8_tools/ | `MemberTools`, nine tools, member lock |
+| System prompt | 7 | src/stage7_agent/prompt.py | Done | tests/stage7_agent/test_session.py | `build_system_prompt` |
+| Agent loop | 7 | src/stage7_agent/session.py | Done | tests/stage7_agent/test_session.py | `AgentSession.respond`, `make_handoff` |

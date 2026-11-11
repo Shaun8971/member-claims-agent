@@ -16,6 +16,11 @@ A chat agent for a fictional health plan (Granite Health Plan) that explains a m
 | `src/stage4_reconcile/` | 4 | Checks claims balance and X12 amounts equal FHIR amounts; any mismatch fails |
 | `src/stage5_load/` | 5 | Writes FHIR to the payer HAPI server (PUT, fixed IDs), reads it back, compares |
 | `src/build.py` | 1 to 5 | One command: stages 1 to 5, then tests |
+| `src/llm/` | shared | The only code that calls the LLM (mock mode, usage and cost logging) |
+| `src/stage7_agent/` | 7 | System prompt and the conversation loop |
+| `src/stage8_tools/` | 8 | The agent's nine tools, all locked to one member |
+| `src/handoff/` | 7, 8 | Handoff package builder and local queue |
+| `src/observability/` | shared | Event log (identifiers and numbers only, never text) |
 | `src/models/` | shared | Pydantic models every stage uses, plus scenario validation |
 | `tests/` | all | pytest, mirrors `src/` |
 | others | 1 to 9 | Added in later phases; see `BUILD_SPEC.md` Section 4 |
