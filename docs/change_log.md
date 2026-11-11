@@ -26,3 +26,10 @@
 - Shared: `src/models/fhir_codes.py` (code systems and fixed IDs), `src/models/fhir_set.py`.
 - Added `fhir.resources` and `fhir_core` to requirements.
 - 45 new tests (97 total), including 14 that corrupt the data and confirm reconciliation fails.
+
+## Phase 4
+
+- Stage 5 (`src/stage5_load/`): HAPI client with a URL safety guard, transaction loader (PUT, fixed IDs), read back, content comparison.
+- `src/build.py`: one command for stages 1 to 5 plus tests.
+- Fixed an empty-list bug in the InsurancePlan mapper found on the real server; validator now rejects empty lists.
+- 12 new tests (109 total), including a live round trip.

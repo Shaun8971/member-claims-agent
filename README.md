@@ -14,6 +14,8 @@ A chat agent for a fictional health plan (Granite Health Plan) that explains a m
 | `src/stage2_parse/` | 2 | Reads X12 text into clean Python models (delimiters come from ISA) |
 | `src/stage3_map/` | 3 | Turns parsed X12 and the directory into FHIR R4 resources (one module per resource type) |
 | `src/stage4_reconcile/` | 4 | Checks claims balance and X12 amounts equal FHIR amounts; any mismatch fails |
+| `src/stage5_load/` | 5 | Writes FHIR to the payer HAPI server (PUT, fixed IDs), reads it back, compares |
+| `src/build.py` | 1 to 5 | One command: stages 1 to 5, then tests |
 | `src/models/` | shared | Pydantic models every stage uses, plus scenario validation |
 | `tests/` | all | pytest, mirrors `src/` |
 | others | 1 to 9 | Added in later phases; see `BUILD_SPEC.md` Section 4 |
@@ -45,4 +47,8 @@ git push -u origin main                       # upload the first commit
 
 ```bash
 .venv/bin/python -m src.stage1_generate.run   # write the synthetic X12 835 and 271 files into data/x12/
+```
+
+```bash
+.venv/bin/python -m src.build                 # stages 1 to 5 (needs hapi-payer running), then all tests
 ```

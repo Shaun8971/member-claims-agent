@@ -135,3 +135,21 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 - The expected values are recomputed inside the reconciler instead of calling the mapper, so a mapper bug cannot hide. A check that compares zero items counts as a failure.
 - The checks work on plain dicts, so Phase 4 can run them unchanged on the copy read back from HAPI. `assert_ok` raises `ReconciliationError` (this is what fails the build).
 - The report is markdown, written by `write_report` (Phase 4's `build.py` will save it under `data/`).
+
+## Phase 4 decisions (Claude Code)
+
+### 2026-11-11: Shaunak said "run to the end"
+- From Phase 4 on, phase gates are skipped. Work stops only for Section 2 safety stops and design questions.
+
+### 2026-11-11: Loader design
+- One transaction bundle with PUT entries and fixed IDs (all 60 resources). A second run leaves exactly 60 resources (tested live). Nothing is ever deleted from the server by the code; if an old resource with a different ID is on the server, `compare_sets` reports it as "extra on server" and the build fails, so a human decides.
+- The HTTP client refuses any URL except `http://localhost:8081` (or 127.0.0.1), which protects the other project's server on 8080 (CLAUDE.md safety stops 2 and 3). It also checks the server's own paging links.
+- Read back uses searches per resource type with `_count=100` and follows `next` links. Comparison ignores the server-added `meta` block and treats `320.0` and `320` as equal (JSON numbers).
+- Server-side `$validate` was not added: HAPI here has no extra validation modules loaded, so it would repeat checks we already do.
+
+### 2026-11-11: Bug found by the live server: empty lists
+- FHIR JSON never allows `[]`. HAPI silently dropped an empty `cost` list on the Core HMO InsurancePlan, so read-back differed. Fixed in the mapper (categories with no cost rule are omitted), and the validator now rejects any empty list or object in any resource (two tests added).
+
+### 2026-11-11: build.py
+- `python -m src.build` runs stages 1 to 5 then pytest. It parses the X12 files from disk (what was really written), writes `data/fhir/*.json`, `data/reconciliation_report.md` (local) and `data/reconciliation_report_server.md` (HAPI copy), and exits non-zero on any failure. `--skip-load` and `--skip-tests` exist for offline use.
+- The `integration` pytest marker tags the one test that needs the live server; it skips itself when the server is down.

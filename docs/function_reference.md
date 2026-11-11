@@ -34,3 +34,6 @@
 | FHIR checks | 4 | src/stage4_reconcile/fhir_checks.py | Done | tests/stage4_reconcile/test_reconcile.py | Checks c and d |
 | Report | 4 | src/stage4_reconcile/report.py | Done | tests/stage4_reconcile/test_reconcile.py | `write_report`, `assert_ok` |
 | Reconcile entry point | 4 | src/stage4_reconcile/reconcile.py | Done | tests/stage4_reconcile/test_reconcile.py | `reconcile` |
+| HAPI client | 5 | src/stage5_load/client.py | Done | tests/stage5_load/test_loader.py | `HapiClient`, `check_allowed_url` (only localhost:8081) |
+| Loader | 5 | src/stage5_load/loader.py | Done | tests/stage5_load/test_loader.py | `load_fhir`, `read_back`, `compare_sets` |
+| Build command | 1 to 5 | src/build.py | Done | run itself | `python -m src.build [--skip-load] [--skip-tests]` |
