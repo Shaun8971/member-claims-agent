@@ -17,3 +17,10 @@ cp .env.example .env                          # create your private settings fil
 docker start hapi-payer                       # start the payer FHIR server on port 8081
 curl http://localhost:8081/fhir/metadata      # confirm it answers with fhirVersion 4.0.1
 ```
+
+```bash
+git init -b main                              # start version control
+# On github.com, create an empty PRIVATE repo named member-claims-agent (no README)
+git remote add origin <repo-url>              # point this folder at that GitHub repo
+git push -u origin main                       # upload the first commit
+```

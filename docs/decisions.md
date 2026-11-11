@@ -27,8 +27,9 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 - Options: system 3.13, other versions.
 - Reason: spec requires 3.13 and `python3.13` is already installed.
 
-### 2026-11-10: `gh` CLI not installed
-- Finding: `gh` was not found. Installing it with brew is outside `.venv` (safety stop 6), so it is raised at the Phase 0 check-in instead.
+### 2026-11-10: GitHub repo created by Shaunak, no `gh` CLI
+- Finding: `gh` was not installed. Options: install via brew (outside `.venv`, safety stop 6), or Shaunak creates the repo himself.
+- Decision (Shaunak): he creates the private repo on github.com and gives us the URL; we add it as `origin` and push with plain `git`. Repo description and topics are set by him on GitHub.
 
-### 2026-11-10: Git identity differs from university email
-- Finding: global git `user.email` is a personal address, not the one in the Claude Code profile. Left unchanged; raised at the check-in.
+### 2026-11-10: Git identity confirmed
+- Decision (Shaunak): the existing global git `user.name` and `user.email` are correct and are used for all commits.
