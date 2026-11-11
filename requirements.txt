@@ -11,3 +11,6 @@ requests==2.34.2
 python-dotenv==1.2.4
 pytest==9.2.0
 streamlit==1.67.0
+# fhir.resources (+ its core): FHIR data classes used to check our resources are structurally valid
+fhir.resources==8.3.0
+fhir_core==1.1.12
