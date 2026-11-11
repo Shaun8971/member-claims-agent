@@ -14,6 +14,8 @@ import copy
 
 import pytest  # test runner; fixtures give tests ready-made objects
 
+import src.handoff.builder as handoff_builder
+import src.observability.events as events
 from src.models.fhir_set import FhirSet
 from src.models.scenario_loader import load_scenario
 from src.stage1_generate.run import generate_x12
@@ -49,3 +51,10 @@ def fhir_master(scenario, parsed):
 def fhir(fhir_master):
     """A private deep copy of the FHIR set that a test may corrupt freely."""
     return FhirSet(resources=copy.deepcopy(fhir_master.resources))
+
+
+@pytest.fixture(autouse=True)
+def isolate_outputs(tmp_path, monkeypatch):
+    """Send logs and the handoff queue to a temp folder for EVERY test, so tests never write into data/ or leave real-looking handoffs."""
+    monkeypatch.setattr(events, "LOG_PATH_OVERRIDE", tmp_path / "events.jsonl")
+    monkeypatch.setattr(handoff_builder, "QUEUE_PATH_OVERRIDE", tmp_path / "queue.jsonl")
