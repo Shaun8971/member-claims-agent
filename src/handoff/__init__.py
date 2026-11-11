@@ -1,1 +1,5 @@
-"""Package marker. Real code arrives in a later phase."""
+"""Handoff package builder and local queue. Entry point: create_handoff."""
+
+from src.handoff.builder import create_handoff
+
+__all__ = ["create_handoff"]
