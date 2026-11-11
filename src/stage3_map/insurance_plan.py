@@ -28,6 +28,9 @@ from src.models.fhir_codes import (
 from src.models.scenario import Plan, Scenario
 from src.stage3_map.fhir_helpers import concept, ref
 
+# Plain-language network rule stored on the InsurancePlan so agent tools can state it. The only rule in our data is "in_network_only".
+NETWORK_RULE_TEXT = {"in_network_only": "In-network only: care from clinics outside the plan network is not covered"}
+
 CATEGORIES = ["primary_care", "specialist", "imaging", "lab", "procedure"]  # fixed order so output is stable
 
 
@@ -68,6 +71,7 @@ def map_insurance_plans(s: Scenario) -> list[dict]:
                 "resourceType": "InsurancePlan", "id": insurance_plan_id(p.plan_id), "status": "active",
                 "identifier": [{"system": f"{OUR_BASE}/plan-id", "value": p.plan_id}],
                 "name": p.name,
+                "type": [{"text": NETWORK_RULE_TEXT[p.network]}],  # how the plan treats out-of-network care
                 "ownedBy": ref("Organization", PAYER_ORG_ID),
                 "administeredBy": ref("Organization", PAYER_ORG_ID),
                 "network": [ref("Organization", network_id(p.plan_id))],
