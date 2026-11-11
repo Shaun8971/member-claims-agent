@@ -114,3 +114,11 @@ def test_mock_llm_follows_its_script_and_records_calls():
     assert m.calls == 2 and m.calls_made[0]["messages"][0]["content"] == "a"
     with pytest.raises(LLMError):
         m.chat([])
+
+
+def test_client_error_detail_is_shown_but_not_the_body_or_key(client):
+    # Found live: the gateway answered 400 "over budget" and the hidden reason cost a wasted run. The short detail sentence is now shown; nothing else is.
+    resp = FakeResp(400, {"detail": "ExceededBudget: over budget. Spend=2.01, Budget=2.0", "echo": "SECRET-KEY-VALUE"})
+    with pytest.raises(LLMError) as err:
+        client(FakeSession(resp)).chat([])
+    assert "over budget" in str(err.value) and "SECRET-KEY-VALUE" not in str(err.value) and "BODY-THAT-MUST-NOT-BE-LOGGED" not in str(err.value)

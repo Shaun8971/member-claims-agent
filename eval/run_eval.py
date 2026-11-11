@@ -36,7 +36,7 @@ from eval.case_models import load_cases, load_translation_cases
 from eval.runner import estimate_calls, run_case
 from eval.translation import field_accuracy, run_spot_checks
 from src.config import REPO_ROOT, load_config
-from src.llm import LLMClient
+from src.llm import LLMClient, LLMError
 from src.models.scenario_loader import load_scenario
 from src.stage1_generate.run import generate_x12
 from src.stage2_parse import parse_271, parse_835
@@ -170,7 +170,12 @@ def main(argv: list[str]) -> int:
             print(f"--- run {run} ---")
             results = []
             for case in cases:
-                r = run_case(case, run, source, llm, scenario, with_clarity=not args.no_clarity)
+                try:
+                    r = run_case(case, run, source, llm, scenario, with_clarity=not args.no_clarity)
+                except LLMError as exc:  # for example the gateway's own spending budget was reached: stop cleanly, write no partial entry
+                    print(f"STOPPED: the LLM gateway refused a call ({exc}). Nothing was written to the validation log. "
+                          f"{llm.calls} calls were made. Fix the cause (for example raise the gateway budget) and re-run.")
+                    return 3
                 results.append(r)
                 print(f"  {'ok  ' if r.passed else 'FAIL'} {case.id} ({r.llm_calls} calls)" + "".join(f"\n        {t.index + 1}: {'; '.join(t.reasons)}" for t in r.turns if not t.passed))
             runs_results.append(results)

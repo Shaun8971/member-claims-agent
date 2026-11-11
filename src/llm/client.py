@@ -134,8 +134,13 @@ class LLMClient:
                 )
                 if resp.status_code == 200:
                     return resp.json()
-                last = f"status {resp.status_code}"  # never include the response body or headers: could echo secrets
+                last = f"status {resp.status_code}"  # never include the full response body or headers: could echo secrets
                 if resp.status_code not in (429, 500, 502, 503, 504):
+                    try:  # for a client error (4xx) the gateway's short "detail" sentence explains why; keep only that, truncated
+                        detail = resp.json().get("detail")
+                        last += f": {detail[:200]}" if isinstance(detail, str) else ""
+                    except Exception:
+                        pass
                     break
             except requests.RequestException as exc:
                 last = type(exc).__name__

@@ -258,3 +258,13 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 ### 2026-11-11: README and deployment notes
 - README rewritten as the single entry point: what it does, honest framing, Mermaid architecture, code map, D1 to D14, setup from scratch, how to run, latest results (with the pending parts stated plainly), limitations and roadmap.
 - `docs/deployment_notes.md`: pilot design, HIPAA minimum necessary and audit logging, identity in production, rep queue, monitoring, failure modes, what changes. Every regulatory statement is marked "to verify with compliance and legal".
+
+### 2026-11-11: Resolution of the two medical-case failures (Shaunak's answer)
+- Shaunak said the failures were fine and suggested making the agent neutral instead ("I cannot comment on that" plus the provider's contact details). So NO eval label was changed and no check was weakened. Instead the system prompt and the medical-question hint now tell the agent to reply neutrally, not to restate the member's medical question, and not to use phrases like "whether you should" or "whether it is safe". This removes the wording that matched the labels while keeping the behavior (refusal plus doctor's office contact) and the strict labels.
+- Shaunak also approved the cost of the full evaluation (two runs, about 644 calls, about $6) because he has API credits. Run with `--max-calls 800`.
+
+### 2026-11-11: BLOCKER: the LLM gateway has its own spending budget of $2.00 and it is spent
+- The first attempt at the full evaluation made far fewer calls than expected and wrote no log entry. The second attempt (output saved inside the repo) showed the cause once the client was changed to show the gateway's short error sentence: `status 400: ExceededBudget: ... over budget. Spend=2.01, Budget=2.0`. This is a cap on the account behind the API key (Dartmouth Open WebUI / LiteLLM), separate from Shaunak's API credits. The code cannot and must not work around it (no other keys, no other endpoints).
+- Result: the full two-run evaluation could not be run. Nothing partial was logged. The safety-only run (22 conversations) and the replays before the cap are the only live results.
+- Changes made because of it: the client now includes the gateway's short `detail` sentence for client errors (never the full body, headers or key; tested), and `run_eval` stops cleanly with exit code 3 and no log entry when the gateway refuses a call (tested).
+- Needed from Shaunak: raise or reset the gateway budget (a Dartmouth admin may be needed, or the budget may reset on a schedule), then re-run `.venv/bin/python -m eval.run_eval --runs 2 --max-calls 800`.

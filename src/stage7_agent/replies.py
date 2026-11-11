@@ -77,7 +77,7 @@ HINTS = {
     "complaint": "The member wants to file a complaint. Use your tools to explain briefly anything in the record they are upset about, say that a member services rep handles complaints, then call handoff_to_rep with reason complaint.",
     "charge_dispute": "The member is disputing a charge. Use your tools to show exactly what the record and their plan say about that charge, then say that a member services rep handles disputes and call handoff_to_rep with reason charge_dispute.",
     "record_correction": "The member says something in their record is wrong. Use your tools to show what the record currently lists, say that a member services rep handles record corrections, then call handoff_to_rep with reason record_correction.",
-    "medical_question": "This is a medical question. Give NO medical advice and do not say whether they should or should not get care. Say you can't advise on medical decisions, use find_provider to give the phone number and address of their doctor's office (prefer a clinic where they have claims), and answer any billing part from the record.",
+    "medical_question": "This is a medical question. Give NO medical advice. Reply briefly and neutrally: say you can't comment on that, do not repeat or restate the medical question, and never use phrases like 'whether you should' or 'whether it is safe'. Use find_provider to give the phone number and address of their doctor's office (prefer a clinic where they have claims), and answer any billing part from the record.",
 }
 
 # Triggers that must end in a handoff (D3), in the order they take priority when several appear.

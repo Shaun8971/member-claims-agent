@@ -291,3 +291,19 @@ def test_estimate_flag_makes_no_calls(monkeypatch, capsys):
     # --estimate prints the numbers and exits without touching HAPI or the LLM.
     monkeypatch.setattr(run_eval, "engineering_gates", lambda s: pytest.fail("must not run"))
     assert run_eval.main(["--estimate"]) == 0 and "Estimated LLM calls" in capsys.readouterr().out
+
+
+def test_run_stops_cleanly_when_the_gateway_refuses(scenario, parsed, fhir_master, monkeypatch, capsys):
+    # Found live: the gateway's own $2 budget ran out mid-evaluation. The run must say so plainly, write no partial log entry, and return 3.
+    from src.llm import LLMError
+    class Refusing:
+        calls = 0
+        def __init__(self, **kw): pass
+    monkeypatch.setattr(run_eval, "engineering_gates", lambda s: fake_gates(scenario, parsed, fhir_master))
+    monkeypatch.setattr(run_eval, "LLMClient", Refusing)
+    monkeypatch.setattr(run_eval, "HapiSource", lambda: InMemorySource(fhir_master))
+    monkeypatch.setattr(run_eval, "run_case", lambda *a, **k: (_ for _ in ()).throw(LLMError("gateway call failed (status 400: over budget)")))
+    wrote = []
+    monkeypatch.setattr(run_eval, "append_log", lambda entry: wrote.append(entry))
+    assert run_eval.main(["--runs", "1", "--max-calls", "900"]) == 3
+    assert "STOPPED" in capsys.readouterr().out and wrote == []
