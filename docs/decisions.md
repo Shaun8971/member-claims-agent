@@ -247,3 +247,14 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 ### 2026-11-11: Smaller notes
 - `CALLS_PER_AGENT_TURN` is set to 6; measured about 5.3 per agent turn including clarity, so the estimate is slightly high on purpose.
 - An LLM-independent bug found by the eval harness tests: test helper turns shared index 0 (test bug, fixed).
+
+## Phase 9 decisions (Claude Code)
+
+### 2026-11-11: Final secret scan of the git history (37 commits)
+- The current API key appears in no commit. `.env` is untracked and ignored. No other secret-looking patterns are in the current tree. Only `data/README.md` is tracked under `data/`.
+- The **old, revoked** key (35 characters) appears in 2 commits: `1dffcba` (the `.env` created on github.com) and `c13bc0d` (an edit of `.env.example` made on github.com). Shaunak confirmed on 2026-11-11 that it was revoked and replaced, so it is harmless. History was NOT rewritten (that needs force-push and is a CLAUDE.md safety stop; unnecessary after revocation).
+- Reminder: never create or edit `.env` or `.env.example` with a real key on github.com.
+
+### 2026-11-11: README and deployment notes
+- README rewritten as the single entry point: what it does, honest framing, Mermaid architecture, code map, D1 to D14, setup from scratch, how to run, latest results (with the pending parts stated plainly), limitations and roadmap.
+- `docs/deployment_notes.md`: pilot design, HIPAA minimum necessary and audit logging, identity in production, rep queue, monitoring, failure modes, what changes. Every regulatory statement is marked "to verify with compliance and legal".

@@ -63,3 +63,10 @@
 - 60 conversation cases and 10 translation spot checks (drafted for Shaunak's review).
 - 33 new tests in `tests/eval/` (342 total).
 - Ran the engineering gates (translation 369/369, reconciliation pass, spot checks 10/10) and the 22 safety conversations live once. Full LLM eval waits for cost approval (see decisions).
+
+## Phase 9
+
+- README rewritten (architecture diagram, code map, decisions, setup, run commands, results, limitations, roadmap).
+- `docs/deployment_notes.md` written (every regulatory statement marked "to verify with compliance and legal").
+- Full secret scan of the git history; only the old, revoked key appears (2 commits).
+- Open items for Shaunak: approve the cost of the full LLM evaluation; approve the fix for two over-strict safety labels; review the eval cases and the fixed replies in `src/stage7_agent/replies.py`.
