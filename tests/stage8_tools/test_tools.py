@@ -142,3 +142,21 @@ def test_a_leaky_source_cannot_leak(fhir_master):
             return self.fhir.of_type(rtype)  # returns EVERYONE's resources
     rows = MemberTools(MARIA, Leaky(fhir_master)).call("list_claims", {})["data"]["claims"]
     assert [r["claim_id"] for r in rows] == ["CLM-1001"]
+
+
+def test_write_off_total_is_precomputed_so_the_model_never_adds(fhir_master):
+    # Found in a live run: the model added $50 + $30 itself to say "$80", which the guard correctly blocked. Maria's two lines write off $80 in total.
+    t = tools_for(fhir_master, MARIA)
+    assert t.call("list_claims", {})["data"]["claims"][0]["clinic_write_off"] == "$80.00"
+    assert t.call("get_claim_details", {"claim_id": "CLM-1001"})["data"]["totals"]["clinic_write_off"] == "$80.00"
+
+
+def test_claim_lines_say_what_kind_of_service_they_were(fhir_master):
+    # James's $50 copay makes sense once the tool says the visit was a specialist visit.
+    line = tools_for(fhir_master, JAMES).call("get_claim_details", {"claim_id": "CLM-1002"})["data"]["lines"][0]
+    assert line["service_type"] == "specialist visit" and line["copay"] == "$50.00"
+
+
+def test_accumulators_explain_they_include_earlier_claims(fhir_master):
+    # Found in a live run: Maria's $1,150 used was more than her one listed claim and the model called it an unexplained gap.
+    assert "earlier claims" in tools_for(fhir_master, MARIA).call("get_accumulators", {})["data"]["note"]

@@ -249,3 +249,12 @@ def test_empty_list_is_flagged(fhir):
     # A mapping bug that leaves "cost": [] must be caught before loading.
     fhir.get("InsurancePlan", "plan-core-hmo")["plan"][0]["specificCost"][0]["benefit"][0]["cost"] = []
     assert any("empty list" in p for p in validate_resources(fhir))
+
+
+def test_eob_items_carry_the_service_category(scenario, fhir_master):
+    # Found in a live run: without the category the agent could not say James's visit was a specialist visit ($50 copay).
+    for m in scenario.members:
+        for c in m.claims:
+            eob = eob_for(fhir_master, c.claim_id)
+            got = [i["category"]["coding"][0]["code"] for i in eob["item"]]
+            assert got == [ln.service_category for ln in c.lines], c.claim_id
