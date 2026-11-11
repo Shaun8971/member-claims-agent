@@ -1,0 +1,19 @@
+# member-claims-agent
+
+A chat agent for a fictional health plan (Granite Health Plan) that explains a member's claims, denials, and plan status from their own records, and hands off to a human rep when a human is responsible. **Demo with synthetic data only.**
+
+> Full README (architecture diagram, code map, results) is written in Phase 9. See `BUILD_SPEC.md` for the plan.
+
+## Setup from scratch
+
+Run these from the repo root, in order.
+
+```bash
+python3.13 -m venv .venv                      # create an isolated Python environment
+.venv/bin/pip install --upgrade pip           # update the installer inside it
+.venv/bin/pip install -r requirements.txt     # install pinned dependencies
+cp .env.example .env                          # create your private settings file (git-ignored)
+# edit .env: fill in LLM_GATEWAY_URL, LLM_API_KEY, LLM_MODEL
+docker start hapi-payer                       # start the payer FHIR server on port 8081
+curl http://localhost:8081/fhir/metadata      # confirm it answers with fhirVersion 4.0.1
+```

@@ -1,0 +1,15 @@
+# Python virtual environment (local, rebuilt from requirements.txt)
+.venv/
+# Secrets: gateway URL and API key live here. NEVER commit.
+.env
+# Python bytecode caches
+__pycache__/
+# pytest cache
+.pytest_cache/
+# macOS folder metadata
+.DS_Store
+# Generated data (x12, fhir, handoffs, logs) is rebuilt by the pipeline; keep only the README
+data/**
+!data/README.md
+# Log files
+*.log

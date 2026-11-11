@@ -1,0 +1,13 @@
+# Pinned exact versions (installed into .venv on Python 3.13).
+# pydantic: validated data models shared between stages
+# pyyaml: reads scenarios/members.yaml, config.yaml, reference files
+# requests: HTTP client for HAPI FHIR and the LLM gateway
+# python-dotenv: loads secrets from .env
+# pytest: test runner
+# streamlit: demo UI
+pydantic==2.14.3
+PyYAML==6.0.3
+requests==2.34.2
+python-dotenv==1.2.4
+pytest==9.2.0
+streamlit==1.67.0

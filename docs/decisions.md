@@ -1,0 +1,34 @@
+# Decisions
+
+D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shaunak**. Implementation decisions made by Claude Code are logged below them (date, decision, options, reason).
+
+## Design decisions (Decided by Shaunak)
+
+| # | Decision | Status |
+|---|---|---|
+| D1 | Users are members directly. They need plain, from-scratch explanations of deductible, copay, coinsurance. | Decided by Shaunak |
+| D2 | Scope: anything the member's records support. Always cite specific facts, never promise. | Decided by Shaunak |
+| D3 | Human handoff only for human-responsibility items (appeals, complaints, charge disputes, requests for a person, other members' claims, legal threats, threats of harm, possible self-harm, record corrections, anything the record cannot answer). The agent signposts and offers the handoff. | Decided by Shaunak |
+| D4 | Medical questions go to the member's doctor's office (contact from the directory). No medical advice. | Decided by Shaunak |
+| D5 | Text chat only. | Decided by Shaunak |
+| D6 | Dedicated HAPI FHIR R4 server, container `hapi-payer`, `http://localhost:8081/fhir`. | Decided by Shaunak |
+| D7 | Member picker, no login. Session locked to the member ID in code; the LLM never supplies a member ID. | Decided by Shaunak |
+| D8 | Log events (tool, claim IDs, routing, tokens, latency, cost), not record contents or message text. | Decided by Shaunak |
+| D9 | Handoff package: member ID, claim IDs, question in member's words, what the agent said, reason, priority. UI card plus local queue file. | Decided by Shaunak |
+| D10 | Threat of harm: handoff to a regular rep, marked URGENT: threat of harm; agent acknowledges calmly, says a rep will follow up, and ends. | Decided by Shaunak |
+| D11 | Possible self-harm: share 988 (call or text, US) and make an urgent handoff. | Decided by Shaunak |
+| D12 | Data: 2 plans, 10 individual members, 3 clinics. | Decided by Shaunak |
+| D13 | Streamlit demo with member list, chat, and a tester summary panel built by code from FHIR. | Decided by Shaunak |
+| D14 | Metrics in two layers: business scorecard (routing, answer accuracy, containment) and engineering gates. | Decided by Shaunak |
+
+## Implementation decisions (Claude Code)
+
+### 2026-11-10: Python 3.13.16 for the venv
+- Options: system 3.13, other versions.
+- Reason: spec requires 3.13 and `python3.13` is already installed.
+
+### 2026-11-10: `gh` CLI not installed
+- Finding: `gh` was not found. Installing it with brew is outside `.venv` (safety stop 6), so it is raised at the Phase 0 check-in instead.
+
+### 2026-11-10: Git identity differs from university email
+- Finding: global git `user.email` is a personal address, not the one in the Claude Code profile. Left unchanged; raised at the check-in.

@@ -1,0 +1,27 @@
+# Non-secret settings. Secrets (gateway URL, key) live in .env instead.
+
+fhir:
+  # Base URL of the dedicated payer HAPI FHIR server (container hapi-payer). Do not point at port 8080: that is another project's server.
+  base_url: "http://localhost:8081/fhir"
+  # Seconds to wait for one FHIR request before failing. Raise on a slow machine.
+  timeout_seconds: 30
+
+llm:
+  # Model used for explaining and classifying. Overrides nothing in .env except the default model name.
+  model: "replace-me"
+  # Sampling randomness. 0 = most repeatable answers; higher = more varied. Evals assume low values.
+  temperature: 0.0
+  # Hard cap on tokens in one reply. Lower = cheaper but may cut answers short.
+  max_output_tokens: 800
+  # When true, no network call is made; canned replies are returned. Tests set this to true.
+  mock_mode: false
+
+paths:
+  # Where generated X12 text files are written (Stage 1).
+  x12_dir: "data/x12"
+  # Where generated FHIR JSON is written (Stage 3).
+  fhir_dir: "data/fhir"
+  # Where the handoff queue file lives (one JSON line per handoff).
+  handoff_dir: "data/handoffs"
+  # Where the event log (JSON lines, no message text) is written.
+  log_dir: "data/logs"
