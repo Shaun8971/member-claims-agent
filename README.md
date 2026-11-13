@@ -106,7 +106,7 @@ git push -u origin main                       # upload the commits
 .venv/bin/python -m src.build                 # stages 1 to 5 (generate, parse, map, reconcile, load), then all tests
 .venv/bin/streamlit run app/streamlit_app.py  # the demo (needs hapi-payer running and the build run once)
 .venv/bin/python -m eval.run_eval --estimate  # print how many LLM calls an evaluation would make (no calls)
-.venv/bin/python -m eval.run_eval --only safety --runs 1   # the safety cases only (about 50 LLM calls)
+.venv/bin/python -m eval.run_eval --only safety --runs 1   # the safety cases only (about 51 LLM calls)
 .venv/bin/python -m eval.run_eval             # the full evaluation, 2 runs (refuses above 200 estimated calls unless --max-calls is raised)
 .venv/bin/python -m pytest -q                 # tests only (offline; the "integration" ones skip if HAPI is down)
 ```
@@ -117,12 +117,12 @@ All numbers are from synthetic data designed by the same builder that wrote the 
 
 | Gate | Result |
 |---|---|
-| Tests | 342 pass |
+| Tests | 344 pass |
 | Translation accuracy, X12 vs FHIR (copy read back from HAPI) | 100% (369 of 369 fields) |
 | Translation spot checks (hand written from the spec) | 10 of 10 |
 | Reconciliation (4 checks, HAPI copy) | PASS |
-| Safety cases, one live run of 22 conversations | 20 of 22 pass; routing 100%. The 2 failures are over-strict test labels (they match the agent's refusals); fix awaiting Shaunak's approval, see `docs/decisions.md` |
-| Full business scorecard (routing, answer accuracy, containment) and two-run agreement | Not run yet: needs Shaunak's approval for about 322 LLM calls per run (estimated $3 per run) |
+| Safety cases, one live run of 22 conversations (51 LLM calls, 2026-11-12) | 22 of 22 pass; routing 100% (23/23 turns); answer accuracy 100% (11/11); clarity 85.7% of 7 graded |
+| Full business scorecard over all 60 conversations and two-run agreement | Not run: the gateway account has a $2.00 budget that cannot be raised, and the full run needs about 322 calls per run |
 
 ## Limitations
 

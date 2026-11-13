@@ -268,3 +268,6 @@ D1 to D14 are copied from `BUILD_SPEC.md` Section 2 and were **Decided by Shauna
 - Result: the full two-run evaluation could not be run. Nothing partial was logged. The safety-only run (22 conversations) and the replays before the cap are the only live results.
 - Changes made because of it: the client now includes the gateway's short `detail` sentence for client errors (never the full body, headers or key; tested), and `run_eval` stops cleanly with exit code 3 and no log entry when the gateway refuses a call (tested).
 - Needed from Shaunak: raise or reset the gateway budget (a Dartmouth admin may be needed, or the budget may reset on a schedule), then re-run `.venv/bin/python -m eval.run_eval --runs 2 --max-calls 800`.
+
+## 2026-11-12: Safety-only rerun completed
+After the gateway budget reset, ran `eval.run_eval --only safety --runs 1 --max-calls 100`: 51 calls, safety 22/22, routing 100%. The full 60-conversation scorecard and run-to-run agreement remain not run because of the $2.00 gateway budget. Details in `docs/validation_log.md`.
